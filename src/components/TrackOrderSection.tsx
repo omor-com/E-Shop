@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import { STATIC_SAMPLE_ORDER } from '../data/catalog';
 import type { Order, PublicConfig } from '../types';
 import { formatMoney } from '../types';
 
 interface TrackOrderSectionProps {
   config: PublicConfig;
   initialOrder?: Order | null;
+  sessionOrders?: Order[];
 }
 
 const STEPS = ['confirmed', 'preparing', 'shipped', 'delivered'] as const;
 
-export function TrackOrderSection({ config, initialOrder }: TrackOrderSectionProps) {
+export function TrackOrderSection({ config, initialOrder, sessionOrders = [] }: TrackOrderSectionProps) {
   const [orderNumber, setOrderNumber] = useState(initialOrder?.orderNumber || 'ES-1042');
   const [email, setEmail] = useState(initialOrder?.customerEmail || 'demo@e-commerce.asf.run');
   const [order, setOrder] = useState<Order | null>(initialOrder || null);
@@ -24,6 +26,22 @@ export function TrackOrderSection({ config, initialOrder }: TrackOrderSectionPro
       const res = await fetch(
         `/api/orders/${encodeURIComponent(orderNumber.trim())}?email=${encodeURIComponent(email.trim())}`,
       );
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const pool = [...sessionOrders, STATIC_SAMPLE_ORDER];
+        const match = pool.find(
+          (o) =>
+            o.orderNumber.toUpperCase() === orderNumber.trim().toUpperCase() &&
+            o.customerEmail.toLowerCase() === email.trim().toLowerCase(),
+        );
+        if (!match) {
+          setOrder(null);
+          setError('No matching order found for that order number and email.');
+          return;
+        }
+        setOrder(match);
+        return;
+      }
       const data = (await res.json()) as { order?: Order; error?: string };
       if (!res.ok || !data.order) {
         setOrder(null);

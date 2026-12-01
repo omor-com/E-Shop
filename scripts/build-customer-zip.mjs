@@ -98,6 +98,7 @@ const EXCLUDED_EXACT = new Set([
   'data',
   'tests',
   'scripts',
+  'CNAME',
   '.env',
   '.env.local',
   'bun.lock',
@@ -107,6 +108,9 @@ const EXCLUDED_EXACT = new Set([
 function isExcluded(relPath) {
   const parts = relPath.split('/');
   if (parts.some((p) => EXCLUDED_EXACT.has(p))) return true;
+  if (relPath.startsWith('public/assets/aistudio') || relPath.startsWith('dist/assets/aistudio')) {
+    return true;
+  }
   if (relPath.endsWith('.map')) return true;
   if (relPath.endsWith('.pem') || relPath.endsWith('.key')) return true;
   if (/^\.env\..+/.test(path.basename(relPath)) && path.basename(relPath) !== '.env.example') {

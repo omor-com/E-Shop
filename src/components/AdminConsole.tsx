@@ -29,6 +29,7 @@ export function AdminConsole({
   onCatalogUpdated,
 }: AdminConsoleProps) {
   const [setupStatus, setSetupStatus] = useState<SetupStatus | null>(null);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [adminEmail, setAdminEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -60,12 +61,21 @@ export function AdminConsole({
 
   const fetchSetupStatus = async () => {
     const res = await fetch('/api/setup/status');
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      setBackendUnavailable(true);
+      setSetupStatus({ initialized: true, envAdminConfigured: false });
+      return;
+    }
     const data = (await res.json()) as SetupStatus;
     setSetupStatus(data);
   };
 
   useEffect(() => {
-    fetchSetupStatus().catch(() => setSetupStatus({ initialized: true, envAdminConfigured: false }));
+    fetchSetupStatus().catch(() => {
+      setBackendUnavailable(true);
+      setSetupStatus({ initialized: true, envAdminConfigured: false });
+    });
   }, []);
 
   const loadOverview = async (bearerToken: string) => {
@@ -257,6 +267,21 @@ export function AdminConsole({
       {!setupStatus ? (
         <section className="mx-auto max-w-4xl px-6 py-16">
           <div className="h-40 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        </section>
+      ) : backendUnavailable ? (
+        <section className="mx-auto max-w-xl px-6 py-16">
+          <div className="rounded-xl border border-slate-200 bg-white p-8">
+            <div className="flex items-center gap-2 text-[#EA580C]">
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span className="text-xs font-medium uppercase tracking-wider">Server Backend Required</span>
+            </div>
+            <h1 className="mt-2 font-display text-2xl font-semibold text-[#18181B]">
+              Admin Authentication Requires Node.js Runtime
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              This site is currently serving static files without an Express API backend (such as GitHub Pages). To enable server-side <span className="font-mono text-xs">scrypt</span> authentication, order management, and database persistence at <span className="font-mono text-xs">/admin</span>, deploy with <span className="font-mono text-xs">npm start</span> on a Node.js host, VPS, or Vercel with API routes.
+            </p>
+          </div>
         </section>
       ) : !token && !setupStatus.initialized && !setupStatus.envAdminConfigured ? (
         <section className="mx-auto max-w-2xl px-6 py-14">
