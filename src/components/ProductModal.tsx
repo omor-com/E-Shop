@@ -1,0 +1,154 @@
+import { useState } from 'react';
+import { X, Check } from 'lucide-react';
+import type { Product } from '../types';
+import { formatMoney } from '../types';
+
+interface ProductModalProps {
+  product: Product | null;
+  currency: string;
+  onClose: () => void;
+  onAddToBag: (product: Product, variant: string, quantity: number) => void;
+}
+
+export function ProductModal({ product, currency, onClose, onAddToBag }: ProductModalProps) {
+  const [selectedVariant, setSelectedVariant] = useState<string>('');
+  const [quantity, setQuantity] = useState(1);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  if (!product) return null;
+
+  const activeVariant =
+    selectedVariant && product.variants.includes(selectedVariant)
+      ? selectedVariant
+      : product.variants[0] || 'Standard';
+
+  const handleAdd = () => {
+    onAddToBag(product, activeVariant, quantity);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1400);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pdp-title"
+    >
+      <div className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-xl border border-slate-200 bg-white md:grid-cols-12">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close product details"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 cursor-pointer hover:text-[#111315]"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="bg-slate-100 md:col-span-6">
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            referrerPolicy="no-referrer"
+            className="aspect-[4/3] h-full w-full object-cover"
+          />
+        </div>
+
+        <div className="flex flex-col justify-between gap-6 p-6 md:col-span-6 md:p-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="uppercase tracking-wider">{product.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
+              </span>
+            </div>
+
+            <div>
+              <h2 id="pdp-title" className="font-display text-2xl font-semibold text-[#111315]">
+                {product.name}
+              </h2>
+              <p className="mt-1 font-mono text-lg font-medium text-[#111315] tabular-nums">
+                {formatMoney(product.priceCents, currency)}
+              </p>
+            </div>
+
+            <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
+
+            <dl className="grid grid-cols-2 gap-4 border-y border-slate-200 py-4 text-xs">
+              <div>
+                <dt className="text-slate-500">Dimensions</dt>
+                <dd className="mt-0.5 font-mono text-[#111315]">{product.dimensions}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-500">Materials</dt>
+                <dd className="mt-0.5 text-[#111315]">{product.materials}</dd>
+              </div>
+            </dl>
+
+            <div>
+              <span className="block text-xs font-medium text-slate-700">Finish</span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {product.variants.map((variant) => {
+                  const selected = variant === activeVariant;
+                  return (
+                    <button
+                      key={variant}
+                      type="button"
+                      onClick={() => setSelectedVariant(variant)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        selected
+                          ? 'border-[#111315] bg-[#111315] text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'
+                      }`}
+                    >
+                      {variant}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center rounded-lg border border-slate-300">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#111315]"
+              >
+                -
+              </button>
+              <span className="w-8 text-center font-mono text-sm tabular-nums">{quantity}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
+                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#111315]"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={product.stock <= 0}
+              onClick={handleAdd}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#111315] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap cursor-pointer transition-colors duration-150 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {addedFeedback ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Added to Bag</span>
+                </>
+              ) : (
+                <span>{product.stock > 0 ? 'Add to Bag' : 'Out of Stock'}</span>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

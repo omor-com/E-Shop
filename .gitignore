@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release-artifacts/
+data/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+*.map
+*.log
+*.pem
+*.key
+.DS_Store
