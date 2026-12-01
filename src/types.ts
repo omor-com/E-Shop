@@ -2,6 +2,7 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  brandOrAuthor: string;
   category: string;
   priceCents: number;
   stock: number;
@@ -21,7 +22,7 @@ export interface CartItem {
 }
 
 export type OrderStatus = 'confirmed' | 'preparing' | 'shipped' | 'delivered';
-export type PaymentMethod = 'card' | 'cod';
+export type PaymentMethod = 'cod' | 'bkash' | 'card';
 
 export interface OrderItem {
   productId: string;
@@ -37,6 +38,7 @@ export interface Order {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  district: string;
   shippingAddress: string;
   postalCode: string;
   paymentMethod: PaymentMethod;
@@ -53,13 +55,29 @@ export interface PublicConfig {
   canonicalUrl: string;
   currency: string;
   freeShippingThresholdCents: number;
-  shippingFeeCents: number;
+  insideDhakaFeeCents: number;
+  outsideDhakaFeeCents: number;
   supportEmail: string;
   initialized: boolean;
   envAdminConfigured: boolean;
 }
 
-export function formatMoney(cents: number, currency = 'USD'): string {
+export const BD_DISTRICTS = [
+  'Dhaka',
+  'Chattogram',
+  'Sylhet',
+  'Rajshahi',
+  'Khulna',
+  'Barishal',
+  'Rangpur',
+  'Mymensingh',
+] as const;
+
+export function formatMoney(cents: number, currency = 'BDT'): string {
+  const amount = Math.round(cents / 100);
+  if (currency.toUpperCase() === 'BDT') {
+    return `৳ ${new Intl.NumberFormat('en-IN').format(amount)}`;
+  }
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,

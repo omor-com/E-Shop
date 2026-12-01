@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X, Trash2, CheckCircle2 } from 'lucide-react';
+import { BD_DISTRICTS, formatMoney } from '../types';
 import type { CartItem, Order, PaymentMethod, PublicConfig } from '../types';
-import { formatMoney } from '../types';
 
 interface CartDrawerProps {
   open: boolean;
@@ -25,9 +25,10 @@ export function CartDrawer({
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [district, setDistrict] = useState<string>('Dhaka');
   const [shippingAddress, setShippingAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -39,7 +40,9 @@ export function CartDrawer({
     0,
   );
   const qualifiesFreeShipping = subtotalCents >= config.freeShippingThresholdCents;
-  const shippingCents = items.length === 0 || qualifiesFreeShipping ? 0 : config.shippingFeeCents;
+  const deliveryRate =
+    district === 'Dhaka' ? config.insideDhakaFeeCents : config.outsideDhakaFeeCents;
+  const shippingCents = items.length === 0 || qualifiesFreeShipping ? 0 : deliveryRate;
   const totalCents = subtotalCents + shippingCents;
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -54,6 +57,7 @@ export function CartDrawer({
           customerName,
           customerEmail,
           customerPhone,
+          district,
           shippingAddress,
           postalCode,
           paymentMethod,
@@ -84,18 +88,26 @@ export function CartDrawer({
     onClose();
   };
 
+  const paymentLabel = (m: PaymentMethod) =>
+    m === 'cod' ? 'Cash on Delivery (COD)' : m === 'bkash' ? 'bKash / Nagad MFS' : 'Visa / Mastercard';
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Bag"
+    >
       <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h2 className="font-display text-lg font-semibold text-[#111315]">
+          <h2 className="font-display text-lg font-semibold text-[#18181B]">
             {confirmedOrder ? 'Order Confirmation' : 'Your Bag'}
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close bag"
-            className="rounded-lg p-2 text-slate-500 cursor-pointer hover:bg-slate-100 hover:text-[#111315]"
+            className="rounded-lg p-2 text-slate-500 cursor-pointer hover:bg-slate-100 hover:text-[#18181B]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -112,7 +124,7 @@ export function CartDrawer({
                       Order {confirmedOrder.orderNumber} Confirmed — Preparing Shipment
                     </p>
                     <p className="mt-1 text-xs text-emerald-800">
-                      Confirmation recorded for {confirmedOrder.customerEmail}. Use your order number and email in Track Order to check fulfillment progress.
+                      Receipt recorded for {confirmedOrder.customerEmail}. Use your order number and email in Track Order to check courier progress.
                     </p>
                   </div>
                 </div>
@@ -121,13 +133,17 @@ export function CartDrawer({
               <div className="space-y-3 border-t border-slate-200 pt-4 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <span>Payment Method</span>
-                  <span className="font-medium text-[#111315]">
-                    {confirmedOrder.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Card'}
+                  <span className="font-medium text-[#18181B]">
+                    {paymentLabel(confirmedOrder.paymentMethod)}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
+                  <span>Delivery Zone</span>
+                  <span className="font-medium text-[#18181B]">{confirmedOrder.district}</span>
+                </div>
+                <div className="flex justify-between text-slate-600">
                   <span>Shipping Address</span>
-                  <span className="max-w-xs text-right text-[#111315]">
+                  <span className="max-w-xs text-right text-[#18181B]">
                     {confirmedOrder.shippingAddress}, {confirmedOrder.postalCode}
                   </span>
                 </div>
@@ -137,20 +153,20 @@ export function CartDrawer({
                 {confirmedOrder.items.map((item) => (
                   <li key={`${item.productId}-${item.variant}`} className="flex justify-between py-3 text-sm">
                     <div>
-                      <p className="font-medium text-[#111315]">{item.productName}</p>
+                      <p className="font-medium text-[#18181B]">{item.productName}</p>
                       <p className="text-xs text-slate-500">
                         {item.variant} · Qty {item.quantity}
                       </p>
                     </div>
-                    <span className="font-mono text-[#111315] tabular-nums">
+                    <span className="font-mono text-[#18181B] tabular-nums">
                       {formatMoney(item.unitPriceCents * item.quantity, config.currency)}
                     </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="flex justify-between text-base font-semibold text-[#111315]">
-                <span>Total Paid / Due</span>
+              <div className="flex justify-between text-base font-semibold text-[#18181B]">
+                <span>Total Payable</span>
                 <span className="font-mono tabular-nums">
                   {formatMoney(confirmedOrder.totalCents, config.currency)}
                 </span>
@@ -158,23 +174,23 @@ export function CartDrawer({
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center">
-              <p className="font-display text-base font-medium text-[#111315]">Your bag is empty</p>
+              <p className="font-display text-base font-medium text-[#18181B]">Your bag is empty</p>
               <p className="mt-1 text-sm text-slate-500">
-                Select studio objects from the catalog to begin an order.
+                Add books, electronics, or apparel from the storefront to place an order.
               </p>
             </div>
           ) : (
             <div className="space-y-6">
               <div className="rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600">
                 {qualifiesFreeShipping ? (
-                  <span>Complimentary express shipping unlocked on this order.</span>
+                  <span>Complimentary nationwide delivery unlocked on this order.</span>
                 ) : (
                   <span>
                     Add{' '}
-                    <span className="font-mono font-medium text-[#111315] tabular-nums">
+                    <span className="font-mono font-semibold text-[#18181B] tabular-nums">
                       {formatMoney(config.freeShippingThresholdCents - subtotalCents, config.currency)}
                     </span>{' '}
-                    more for complimentary shipping.
+                    more for free nationwide delivery.
                   </span>
                 )}
               </div>
@@ -191,7 +207,7 @@ export function CartDrawer({
                     <div className="flex flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-display text-sm font-semibold text-[#111315]">
+                          <p className="font-display text-sm font-semibold text-[#18181B]">
                             {item.product.name}
                           </p>
                           <p className="text-xs text-slate-500">{item.variant}</p>
@@ -211,7 +227,7 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQty(item.product.id, item.variant, -1)}
-                            className="px-2 py-0.5 text-xs text-slate-600 cursor-pointer hover:text-[#111315]"
+                            className="px-2 py-0.5 text-xs text-slate-600 cursor-pointer hover:text-[#18181B]"
                           >
                             -
                           </button>
@@ -221,12 +237,12 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQty(item.product.id, item.variant, 1)}
-                            className="px-2 py-0.5 text-xs text-slate-600 cursor-pointer hover:text-[#111315]"
+                            className="px-2 py-0.5 text-xs text-slate-600 cursor-pointer hover:text-[#18181B]"
                           >
                             +
                           </button>
                         </div>
-                        <span className="font-mono text-sm font-medium text-[#111315] tabular-nums">
+                        <span className="font-mono text-sm font-medium text-[#18181B] tabular-nums">
                           {formatMoney(item.product.priceCents * item.quantity, config.currency)}
                         </span>
                       </div>
@@ -236,8 +252,8 @@ export function CartDrawer({
               </ul>
 
               <form onSubmit={handleCheckout} className="space-y-4 border-t border-slate-200 pt-5">
-                <h3 className="font-display text-sm font-semibold text-[#111315]">
-                  Shipping &amp; Payment Verification
+                <h3 className="font-display text-sm font-semibold text-[#18181B]">
+                  Delivery Details &amp; Payment
                 </h3>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -247,7 +263,7 @@ export function CartDrawer({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full name"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#EA580C] focus:outline-none"
                   />
                   <input
                     required
@@ -255,26 +271,38 @@ export function CartDrawer({
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Email address"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#EA580C] focus:outline-none"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <input
                     required
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="Phone number"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    placeholder="Mobile (+880...)"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-1 focus:border-[#EA580C] focus:outline-none"
                   />
+                  <select
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    aria-label="Delivery District"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:col-span-1 focus:border-[#EA580C] focus:outline-none"
+                  >
+                    {BD_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     required
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="Postal code"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm sm:col-span-1 focus:border-[#EA580C] focus:outline-none"
                   />
                 </div>
 
@@ -283,32 +311,43 @@ export function CartDrawer({
                   type="text"
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="Street address, city, state"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  placeholder="House, road, area / thana"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#EA580C] focus:outline-none"
                 />
 
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('card')}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
-                      paymentMethod === 'card'
-                        ? 'border-[#111315] bg-[#111315] text-white'
-                        : 'border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    Card Checkout
-                  </button>
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('cod')}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
+                    className={`rounded-lg border px-2 py-2 text-xs font-medium cursor-pointer ${
                       paymentMethod === 'cod'
-                        ? 'border-[#111315] bg-[#111315] text-white'
+                        ? 'border-[#18181B] bg-[#18181B] text-white'
                         : 'border-slate-300 bg-white text-slate-700'
                     }`}
                   >
                     Cash on Delivery
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('bkash')}
+                    className={`rounded-lg border px-2 py-2 text-xs font-medium cursor-pointer ${
+                      paymentMethod === 'bkash'
+                        ? 'border-[#18181B] bg-[#18181B] text-white'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    bKash / Nagad
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('card')}
+                    className={`rounded-lg border px-2 py-2 text-xs font-medium cursor-pointer ${
+                      paymentMethod === 'card'
+                        ? 'border-[#18181B] bg-[#18181B] text-white'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    Card
                   </button>
                 </div>
 
@@ -326,13 +365,13 @@ export function CartDrawer({
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Shipping</span>
+                    <span>Delivery ({district === 'Dhaka' ? 'Inside Dhaka' : district})</span>
                     <span className="font-mono tabular-nums">
-                      {shippingCents === 0 ? 'Complimentary' : formatMoney(shippingCents, config.currency)}
+                      {shippingCents === 0 ? 'Free' : formatMoney(shippingCents, config.currency)}
                     </span>
                   </div>
-                  <div className="flex justify-between pt-1 font-semibold text-[#111315]">
-                    <span>Total</span>
+                  <div className="flex justify-between pt-1 font-semibold text-[#18181B]">
+                    <span>Total Payable</span>
                     <span className="font-mono tabular-nums">
                       {formatMoney(totalCents, config.currency)}
                     </span>
@@ -342,11 +381,11 @@ export function CartDrawer({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-lg bg-[#111315] py-3 text-sm font-semibold text-white cursor-pointer transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
+                  className="w-full rounded-lg bg-[#EA580C] py-3 text-sm font-semibold text-white cursor-pointer transition-colors hover:bg-[#C2410C] disabled:opacity-50"
                 >
                   {submitting
                     ? 'Confirming Order...'
-                    : `Place Order · ${formatMoney(totalCents, config.currency)}`}
+                    : `Confirm Order · ${formatMoney(totalCents, config.currency)}`}
                 </button>
               </form>
             </div>

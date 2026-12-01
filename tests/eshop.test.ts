@@ -11,34 +11,47 @@ function makeTempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'eshop-test-'));
 }
 
-test('EShopStore initializes catalog and computes order totals strictly on server', () => {
+test('EShopStore computes Dhaka vs Outside Dhaka shipping and server-side BDT order totals', () => {
   const tmpDir = makeTempDir();
   const store = new EShopStore(tmpDir);
   const products = store.listProducts();
   assert.ok(products.length >= 6, 'Expected seeded catalog products');
 
-  const carafe = products.find((p) => p.id === 'prod_ceramic_carafe');
-  assert.ok(carafe);
+  const playbook = products.find((p) => p.id === 'prod_tech_playbook');
+  assert.ok(playbook);
 
-  const order = store.createOrder({
-    customerName: 'Alex Mercer',
-    customerEmail: 'alex@example.com',
-    customerPhone: '+1-555-0101',
-    shippingAddress: '100 Market St, San Francisco, CA',
-    postalCode: '94105',
+  const dhakaOrder = store.createOrder({
+    customerName: 'Nadia Islam',
+    customerEmail: 'nadia@example.com',
+    customerPhone: '+8801711000200',
+    district: 'Dhaka',
+    shippingAddress: 'Road 7, Dhanmondi, Dhaka',
+    postalCode: '1205',
     paymentMethod: 'cod',
-    items: [{ productId: carafe.id, variant: carafe.variants[0], quantity: 1 }],
+    items: [{ productId: playbook.id, variant: playbook.variants[0], quantity: 1 }],
   });
 
-  assert.equal(order.subtotalCents, carafe.priceCents);
-  assert.equal(order.shippingCents, 1200); // Under $150 free shipping threshold
-  assert.equal(order.totalCents, carafe.priceCents + 1200);
-  assert.equal(order.paymentMethod, 'cod');
+  assert.equal(dhakaOrder.subtotalCents, playbook.priceCents);
+  assert.equal(dhakaOrder.shippingCents, 6000); // ৳ 60 Inside Dhaka
+  assert.equal(dhakaOrder.totalCents, playbook.priceCents + 6000);
 
-  const fetched = store.lookupOrder(order.orderNumber, 'alex@example.com');
+  const sylhetOrder = store.createOrder({
+    customerName: 'Farhan Ahmed',
+    customerEmail: 'farhan@example.com',
+    customerPhone: '+8801811000300',
+    district: 'Sylhet',
+    shippingAddress: 'Zindabazar, Sylhet',
+    postalCode: '3100',
+    paymentMethod: 'bkash',
+    items: [{ productId: playbook.id, variant: playbook.variants[0], quantity: 1 }],
+  });
+
+  assert.equal(sylhetOrder.shippingCents, 12000); // ৳ 120 Outside Dhaka
+  assert.equal(sylhetOrder.paymentMethod, 'bkash');
+
+  const fetched = store.lookupOrder(dhakaOrder.orderNumber, 'nadia@example.com');
   assert.ok(fetched);
-  assert.equal(fetched.orderNumber, order.orderNumber);
-  assert.equal(store.lookupOrder(order.orderNumber, 'wrong@example.com'), null);
+  assert.equal(store.lookupOrder(dhakaOrder.orderNumber, 'wrong@example.com'), null);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
@@ -52,23 +65,20 @@ test('First-run setup locks after initial admin registration and verifies Bearer
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    // Unauthenticated admin request must fail
     const unauthRes = await fetch(`${baseUrl}/api/admin/overview`);
     assert.equal(unauthRes.status, 401);
 
-    // Setup status should initially be false (unless ADMIN_PASSWORD env is set)
     const statusRes = await fetch(`${baseUrl}/api/setup/status`);
     const statusJson = (await statusRes.json()) as { initialized: boolean; envAdminConfigured: boolean };
     assert.equal(statusJson.initialized, false);
 
-    // Initialize store once
     const initRes = await fetch(`${baseUrl}/api/setup/initialize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        storeName: 'Buyer Studio Shop',
+        storeName: 'Dhaka Buyer Store',
         canonicalUrl: 'https://buyer-shop.example.com',
-        currency: 'USD',
+        currency: 'BDT',
         supportEmail: 'owner@buyer-shop.example.com',
         adminEmail: 'owner@buyer-shop.example.com',
         adminPassword: 'StrongBuyerPassword!2026',
@@ -78,14 +88,13 @@ test('First-run setup locks after initial admin registration and verifies Bearer
     const initJson = (await initRes.json()) as { token: string };
     assert.ok(initJson.token);
 
-    // Repeat setup attempt must fail with 409 Conflict
     const repeatRes = await fetch(`${baseUrl}/api/setup/initialize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         storeName: 'Hijack Attempt',
         canonicalUrl: 'https://evil.example.com',
-        currency: 'USD',
+        currency: 'BDT',
         supportEmail: 'attacker@example.com',
         adminEmail: 'attacker@example.com',
         adminPassword: 'AttackerPassword!2026',
@@ -93,13 +102,13 @@ test('First-run setup locks after initial admin registration and verifies Bearer
     });
     assert.equal(repeatRes.status, 409);
 
-    // Valid Bearer token grants access to admin overview
     const authRes = await fetch(`${baseUrl}/api/admin/overview`, {
       headers: { Authorization: `Bearer ${initJson.token}` },
     });
     assert.equal(authRes.status, 200);
-    const overview = (await authRes.json()) as { settings: { storeName: string } };
-    assert.equal(overview.settings.storeName, 'Buyer Studio Shop');
+    const overview = (await authRes.json()) as { settings: { storeName: string; currency: string } };
+    assert.equal(overview.settings.storeName, 'Dhaka Buyer Store');
+    assert.equal(overview.settings.currency, 'BDT');
   } finally {
     server.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -109,7 +118,7 @@ test('First-run setup locks after initial admin registration and verifies Bearer
 test('Customer release script excludes secrets and validates ZIP if dist exists', () => {
   const distIndex = path.join(process.cwd(), 'dist', 'index.html');
   if (!fs.existsSync(distIndex)) {
-    return; // Build verification step runs after npm run build in CI
+    return;
   }
   const output = execSync('node scripts/build-customer-zip.mjs', { encoding: 'utf8' });
   assert.match(output, /Built and verified/);

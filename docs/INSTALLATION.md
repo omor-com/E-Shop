@@ -60,10 +60,12 @@ The server listens on `PORT` (default `3000`) and serves both the `/api/*` endpo
 
 ## 6. Complete First-Run Buyer Setup
 
-If `ADMIN_PASSWORD` was not pre-configured in `.env`, open your storefront URL and navigate to **Store Admin**. You will be prompted by the one-time **First-Run Setup Wizard** to configure:
+The Store Admin panel is hidden from public storefront navigation and accessed directly at **`/admin`** (for example, `https://yourdomain.com/admin`).
 
-1. Store Name & Canonical Domain
-2. Currency & Support Email
+If `ADMIN_PASSWORD` was not pre-configured in `.env`, open `https://yourdomain.com/admin` in your browser. You will be prompted by the one-time **First-Run Setup Wizard** to configure:
+
+1. Store Name, Currency (`BDT`, `USD`, `EUR`), & Canonical Domain
+2. Delivery Zone Rates & Support Email
 3. Initial Administrator Email & Password (hashed server-side with `scrypt`)
 
 Once completed, the setup endpoint automatically locks itself against repeat registration.

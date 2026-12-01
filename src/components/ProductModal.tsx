@@ -40,7 +40,7 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 cursor-pointer hover:text-[#111315]"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 cursor-pointer hover:text-[#18181B]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -59,35 +59,38 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <span className="uppercase tracking-wider">{product.category}</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
-              </span>
+              <span>{product.brandOrAuthor}</span>
             </div>
 
             <div>
-              <h2 id="pdp-title" className="font-display text-2xl font-semibold text-[#111315]">
+              <h2 id="pdp-title" className="font-display text-2xl font-semibold text-[#18181B]">
                 {product.name}
               </h2>
-              <p className="mt-1 font-mono text-lg font-medium text-[#111315] tabular-nums">
-                {formatMoney(product.priceCents, currency)}
-              </p>
+              <div className="mt-1 flex items-center gap-3">
+                <span className="font-mono text-lg font-semibold text-[#18181B] tabular-nums">
+                  {formatMoney(product.priceCents, currency)}
+                </span>
+                <span className="text-xs font-medium text-emerald-700 tabular-nums">
+                  {product.stock > 0 ? `${product.stock} ready to ship` : 'Out of stock'}
+                </span>
+              </div>
             </div>
 
             <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
 
             <dl className="grid grid-cols-2 gap-4 border-y border-slate-200 py-4 text-xs">
               <div>
-                <dt className="text-slate-500">Dimensions</dt>
-                <dd className="mt-0.5 font-mono text-[#111315]">{product.dimensions}</dd>
+                <dt className="text-slate-500">Dimensions / Sizing</dt>
+                <dd className="mt-0.5 font-mono text-[#18181B]">{product.dimensions}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Materials</dt>
-                <dd className="mt-0.5 text-[#111315]">{product.materials}</dd>
+                <dt className="text-slate-500">Materials / Binding</dt>
+                <dd className="mt-0.5 text-[#18181B]">{product.materials}</dd>
               </div>
             </dl>
 
             <div>
-              <span className="block text-xs font-medium text-slate-700">Finish</span>
+              <span className="block text-xs font-medium text-slate-700">Edition / Option</span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.variants.map((variant) => {
                   const selected = variant === activeVariant;
@@ -98,7 +101,7 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
                       onClick={() => setSelectedVariant(variant)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         selected
-                          ? 'border-[#111315] bg-[#111315] text-white'
+                          ? 'border-[#18181B] bg-[#18181B] text-white'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'
                       }`}
                     >
@@ -116,7 +119,7 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
                 type="button"
                 aria-label="Decrease quantity"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#111315]"
+                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#18181B]"
               >
                 -
               </button>
@@ -125,7 +128,7 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
                 type="button"
                 aria-label="Increase quantity"
                 onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
-                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#111315]"
+                className="px-3 py-2.5 text-sm text-slate-600 cursor-pointer hover:text-[#18181B]"
               >
                 +
               </button>
@@ -135,7 +138,7 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
               type="button"
               disabled={product.stock <= 0}
               onClick={handleAdd}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#111315] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap cursor-pointer transition-colors duration-150 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap cursor-pointer transition-colors duration-150 hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {addedFeedback ? (
                 <>

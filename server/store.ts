@@ -6,6 +6,7 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  brandOrAuthor: string;
   category: string;
   priceCents: number;
   stock: number;
@@ -27,7 +28,7 @@ export interface OrderItem {
 }
 
 export type OrderStatus = 'confirmed' | 'preparing' | 'shipped' | 'delivered';
-export type PaymentMethod = 'card' | 'cod';
+export type PaymentMethod = 'cod' | 'bkash' | 'card';
 
 export interface Order {
   id: string;
@@ -35,6 +36,7 @@ export interface Order {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  district: string;
   shippingAddress: string;
   postalCode: string;
   paymentMethod: PaymentMethod;
@@ -51,7 +53,8 @@ export interface StoreSettings {
   canonicalUrl: string;
   currency: string;
   freeShippingThresholdCents: number;
-  shippingFeeCents: number;
+  insideDhakaFeeCents: number;
+  outsideDhakaFeeCents: number;
   supportEmail: string;
   initialized: boolean;
 }
@@ -71,99 +74,105 @@ interface StoreState {
 
 const DEFAULT_PRODUCTS: Product[] = [
   {
-    id: 'prod_studio_speaker',
-    slug: 'monolith-nearfield-monitor',
-    name: 'Monolith Nearfield Monitor',
-    category: 'Audio',
-    priceCents: 42000,
-    stock: 18,
-    imageUrl: '/src/assets/images/product_studio_speaker_1796091595839.jpg',
-    shortSpec: '45W Class-D · CNC Aluminum',
+    id: 'prod_bangla_classics',
+    slug: 'bangla-sahitya-heritage-box-set',
+    name: 'Bangla Sahitya Heritage Box Set (5 Vol.)',
+    brandOrAuthor: 'Collector Edition · Hardcover',
+    category: 'Books',
+    priceCents: 145000,
+    stock: 42,
+    imageUrl: '/src/assets/images/bd_books_boxset_1796092546258.jpg',
+    shortSpec: '5 Hardcover Volumes · Archival Slipcase',
     description:
-      'Precision desktop reference monitor milled from bead-blasted 6061 aluminum with a tactile solid-steel rotary attenuator and low-resonance acoustic chamber.',
-    dimensions: '142 x 210 x 165 mm',
-    materials: 'Anodized 6061 Aluminum, Brushed Steel',
-    variants: ['Obsidian Black', 'Raw Silver'],
+      'Five enduring Bengali literary classics bound in cloth-textured hardcover with gold-foil spine lettering and acid-free 90gsm cream paper inside a rigid slipcase.',
+    dimensions: '225 x 155 x 135 mm',
+    materials: 'Linen Hardcover, 90gsm Cream Paper',
+    variants: ['Collector Slipcase', 'Gift Wrapped Edition'],
     featured: true,
   },
   {
-    id: 'prod_architect_lamp',
-    slug: 'cantilever-brass-task-lamp',
-    name: 'Cantilever Task Lamp',
-    category: 'Lighting',
-    priceCents: 28500,
-    stock: 24,
-    imageUrl: '/src/assets/images/product_architect_lamp_1796091597735.jpg',
-    shortSpec: '2700K High-CRI · Brass Pivot',
+    id: 'prod_anc_earbuds',
+    slug: 'auralis-pro-anc-earbuds',
+    name: 'Auralis Pro ANC Wireless Earbuds',
+    brandOrAuthor: 'Auralis Audio · Official Warranty',
+    category: 'Electronics',
+    priceCents: 349000,
+    stock: 28,
+    imageUrl: '/src/assets/images/bd_anc_earbuds_1796092546217.jpg',
+    shortSpec: '42dB Hybrid ANC · 36h USB-C Battery',
     description:
-      'Dual-arm cantilevered studio luminaire featuring friction-calibrated solid brass knuckles, weighted steel base, and glare-free 97 CRI warm LED optics.',
-    dimensions: '540 x 480 x 180 mm',
-    materials: 'Powder-Coated Steel, Unlacquered Brass',
-    variants: ['Matte Black / Brass', 'Chalk / Brass'],
+      'Low-latency Bluetooth 5.3 active noise-cancelling earbuds tuned for crisp vocal clarity during Dhaka commutes, paired with a matte anodized charging case.',
+    dimensions: '62 x 46 x 26 mm',
+    materials: 'Matte Polycarbonate, Silicone Tips',
+    variants: ['Graphite Black', 'Stone Gray'],
     featured: true,
   },
   {
-    id: 'prod_mechanical_keyboard',
-    slug: 'tactile-65-chassis',
-    name: 'Tactile 65 CNC Chassis',
-    category: 'Audio',
-    priceCents: 31000,
-    stock: 14,
-    imageUrl: '/src/assets/images/product_mechanical_keyboard_1796091596994.jpg',
-    shortSpec: 'Gasket Mount · USB-C QMK',
+    id: 'prod_jamdani_panjabi',
+    slug: 'sonargaon-handloom-jamdani-panjabi',
+    name: 'Sonargaon Handloom Jamdani Panjabi',
+    brandOrAuthor: 'Karigor Loom · Handwoven',
+    category: 'Fashion',
+    priceCents: 285000,
+    stock: 19,
+    imageUrl: '/src/assets/images/bd_jamdani_panjabi_1796092547494.jpg',
+    shortSpec: '100% Combed Cotton · Geometric Jamdani',
     description:
-      '65% mechanical input instrument machined from a solid aluminum billet with brass dampening weight, hot-swap PCB, and double-shot PBT keycaps.',
-    dimensions: '318 x 114 x 28 mm',
-    materials: 'CNC Aluminum, PBT Keycaps, Brass Weight',
-    variants: ['Silver / Cobalt', 'Graphite / Slate'],
+      'Breathable 80-count handloom cotton panjabi featuring tonal Jamdani geometric motifs along the placket and mandarin collar, tailored for tropical comfort.',
+    dimensions: 'Sizes M / L / XL',
+    materials: 'Handloom Combed Cotton, Shell Buttons',
+    variants: ['Size M', 'Size L', 'Size XL'],
     featured: true,
   },
   {
-    id: 'prod_ceramic_carafe',
-    slug: 'stoneware-pour-over-set',
-    name: 'Stoneware Pour-Over Set',
-    category: 'Objects',
-    priceCents: 9800,
-    stock: 36,
-    imageUrl: '/src/assets/images/product_ceramic_carafe_1796091598362.jpg',
-    shortSpec: '600ml · Kiln-Fired Slate',
+    id: 'prod_gan_charger',
+    slug: 'voltcore-65w-gan-fast-charger',
+    name: 'VoltCore 65W GaN 3-Port Charger',
+    brandOrAuthor: 'VoltCore Tech · 18-Month Warranty',
+    category: 'Electronics',
+    priceCents: 189000,
+    stock: 35,
+    imageUrl: '/src/assets/images/bd_gan_charger_1796092547160.jpg',
+    shortSpec: 'Dual USB-C PD 3.0 · Braided 2m Cable',
     description:
-      'Two-piece ribbed ceramic dripper and thermal server paired with a turned American walnut heat collar for clean daily extraction.',
-    dimensions: '125 x 205 mm (600ml)',
-    materials: 'Matte Stoneware, Oiled Walnut',
-    variants: ['Slate Gray', 'Bone White'],
+      'Ultra-compact Gallium Nitride laptop and smartphone fast charger with surge protection for unstable grids and a 100W braided USB-C cable included.',
+    dimensions: '54 x 52 x 30 mm',
+    materials: 'Flame-Retardant PC, Braided Nylon Cable',
+    variants: ['UK/BD 3-Pin Plug', 'US 2-Pin Plug'],
     featured: false,
   },
   {
-    id: 'prod_analog_clock',
-    slug: 'bauhaus-steel-chronometer',
-    name: 'Steel Desk Chronometer',
-    category: 'Objects',
-    priceCents: 16500,
-    stock: 22,
-    imageUrl: '/src/assets/images/product_analog_clock_1796091598104.jpg',
-    shortSpec: 'Sweep Quartz · Mineral Glass',
+    id: 'prod_nakshi_throw',
+    slug: 'rajshahi-nakshi-kantha-throw',
+    name: 'Rajshahi Hand-Stitched Nakshi Throw',
+    brandOrAuthor: 'Gramin Craft · Artisan Guild',
+    category: 'Home & Living',
+    priceCents: 220000,
+    stock: 16,
+    imageUrl: '/src/assets/images/bd_nakshi_throw_1796092547585.jpg',
+    shortSpec: '100% Organic Cotton · Hand Embroidered',
     description:
-      'Silent-sweep desk timepiece housed in a brushed stainless steel bezel with crisp typographic indices and a cobalt sweep second hand.',
-    dimensions: '110 x 110 x 48 mm',
-    materials: 'Brushed 316L Steel, Mineral Crystal',
-    variants: ['Brushed Steel', 'Matte Black'],
+      'Multi-layered breathable cotton throw hand-stitched by Rajshahi craftspeople in warm terracotta geometric running stitches with knotted fringe.',
+    dimensions: '150 x 220 cm',
+    materials: '100% Hand-Spun Cotton',
+    variants: ['Terracotta & Cream', 'Indigo & Cream'],
     featured: false,
   },
   {
-    id: 'prod_leather_folio',
-    slug: 'architect-leather-folio',
-    name: 'Architect Leather Folio',
-    category: 'Objects',
-    priceCents: 14500,
-    stock: 29,
-    imageUrl: '/src/assets/images/product_leather_folio_1796091597760.jpg',
-    shortSpec: 'A5 Grid · Machined Pen Loop',
+    id: 'prod_tech_playbook',
+    slug: 'the-startup-engineering-playbook',
+    name: 'The Startup & Technology Playbook',
+    brandOrAuthor: 'David Chen · International Edition',
+    category: 'Books',
+    priceCents: 98000,
+    stock: 54,
+    imageUrl: '/src/assets/images/bd_tech_playbook_1796092547736.jpg',
+    shortSpec: 'Hardcover · 412 Pages · English',
     description:
-      'Structured vegetable-tanned full-grain folio stitched with waxed linen thread, complete with an anodized aluminum clasp and replaceable A5 dot-grid insert.',
-    dimensions: '175 x 232 x 22 mm',
-    materials: 'Vegetable-Tanned Leather, Anodized Alloy',
-    variants: ['Charcoal', 'Espresso'],
+      'Practical manual covering software architecture, unit economics, product distribution, and scaling engineering teams from zero to regional market leadership.',
+    dimensions: '235 x 160 x 32 mm',
+    materials: 'Navy Cloth Hardcover, Matte Offset',
+    variants: ['Hardcover', 'Paperback'],
     featured: false,
   },
 ];
@@ -206,21 +215,29 @@ export class EShopStore {
       try {
         const raw = fs.readFileSync(this.storeFile, 'utf8');
         const parsed = JSON.parse(raw) as StoreState;
-        if (parsed && Array.isArray(parsed.products) && parsed.settings) {
+        if (
+          parsed &&
+          Array.isArray(parsed.products) &&
+          parsed.settings &&
+          typeof parsed.settings.insideDhakaFeeCents === 'number' &&
+          parsed.products.some((p) => p.id === 'prod_bangla_classics')
+        ) {
           return parsed;
         }
       } catch {
-        // Fall through to default state if store file is malformed
+        // Fall through to default state if store file is malformed or from older schema
       }
     }
 
     const initial: StoreState = {
       settings: {
         storeName: process.env.STORE_NAME?.trim() || 'E-Shop',
-        canonicalUrl: process.env.CANONICAL_URL?.trim() || process.env.APP_URL?.trim() || 'https://e-commerce.asf.run',
-        currency: process.env.STORE_CURRENCY?.trim() || 'USD',
-        freeShippingThresholdCents: 15000,
-        shippingFeeCents: 1200,
+        canonicalUrl:
+          process.env.CANONICAL_URL?.trim() || process.env.APP_URL?.trim() || 'https://e-commerce.asf.run',
+        currency: process.env.STORE_CURRENCY?.trim() || 'BDT',
+        freeShippingThresholdCents: 200000,
+        insideDhakaFeeCents: 6000,
+        outsideDhakaFeeCents: 12000,
         supportEmail: process.env.SUPPORT_EMAIL?.trim() || 'orders@e-commerce.asf.run',
         initialized: Boolean(process.env.ADMIN_PASSWORD?.trim()),
       },
@@ -230,23 +247,24 @@ export class EShopStore {
         {
           id: 'ord_sample_1042',
           orderNumber: 'ES-1042',
-          customerName: 'Clara Lindqvist',
+          customerName: 'Tanvir Rahman',
           customerEmail: 'demo@e-commerce.asf.run',
-          customerPhone: '+1 (415) 555-0194',
-          shippingAddress: '440 Terry Ave N, Suite 310, Seattle, WA',
-          postalCode: '98109',
-          paymentMethod: 'card',
+          customerPhone: '+880 1711-000142',
+          district: 'Dhaka',
+          shippingAddress: 'House 24, Road 11, Banani, Dhaka',
+          postalCode: '1213',
+          paymentMethod: 'cod',
           status: 'preparing',
-          subtotalCents: 42000,
-          shippingCents: 0,
-          totalCents: 42000,
+          subtotalCents: 145000,
+          shippingCents: 6000,
+          totalCents: 151000,
           items: [
             {
-              productId: 'prod_studio_speaker',
-              productName: 'Monolith Nearfield Monitor',
-              variant: 'Obsidian Black',
+              productId: 'prod_bangla_classics',
+              productName: 'Bangla Sahitya Heritage Box Set (5 Vol.)',
+              variant: 'Collector Slipcase',
               quantity: 1,
-              unitPriceCents: 42000,
+              unitPriceCents: 145000,
             },
           ],
           createdAt: new Date(Date.now() - 86400 * 1000).toISOString(),
@@ -299,7 +317,7 @@ export class EShopStore {
       ...this.state.settings,
       storeName: input.storeName.trim() || 'E-Shop',
       canonicalUrl: input.canonicalUrl.trim() || 'https://e-commerce.asf.run',
-      currency: (input.currency.trim() || 'USD').toUpperCase().slice(0, 3),
+      currency: (input.currency.trim() || 'BDT').toUpperCase().slice(0, 3),
       supportEmail: input.supportEmail.trim() || adminEmail,
       initialized: true,
     };
@@ -401,6 +419,7 @@ export class EShopStore {
       items = items.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
+          p.brandOrAuthor.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
           p.shortSpec.toLowerCase().includes(q) ||
           p.materials.toLowerCase().includes(q),
@@ -458,6 +477,7 @@ export class EShopStore {
     customerName: string;
     customerEmail: string;
     customerPhone: string;
+    district: string;
     shippingAddress: string;
     postalCode: string;
     paymentMethod: PaymentMethod;
@@ -496,7 +516,6 @@ export class EShopStore {
       subtotalCents += product.priceCents * qty;
     }
 
-    // Deduct stock atomically after validation
     for (const item of verifiedItems) {
       const product = this.state.products.find((p) => p.id === item.productId);
       if (product) {
@@ -504,10 +523,17 @@ export class EShopStore {
       }
     }
 
+    const normalizedDistrict = input.district.trim() || 'Dhaka';
+    const isDhaka = normalizedDistrict.toLowerCase() === 'dhaka';
     const shippingCents =
       subtotalCents >= this.state.settings.freeShippingThresholdCents
         ? 0
-        : this.state.settings.shippingFeeCents;
+        : isDhaka
+          ? this.state.settings.insideDhakaFeeCents
+          : this.state.settings.outsideDhakaFeeCents;
+
+    const paymentMethod: PaymentMethod =
+      input.paymentMethod === 'bkash' ? 'bkash' : input.paymentMethod === 'card' ? 'card' : 'cod';
 
     const orderNumSuffix = 1043 + this.state.orders.length + crypto.randomInt(0, 9);
     const order: Order = {
@@ -516,9 +542,10 @@ export class EShopStore {
       customerName: input.customerName.trim(),
       customerEmail: input.customerEmail.trim().toLowerCase(),
       customerPhone: input.customerPhone.trim(),
+      district: normalizedDistrict,
       shippingAddress: input.shippingAddress.trim(),
       postalCode: input.postalCode.trim(),
-      paymentMethod: input.paymentMethod === 'cod' ? 'cod' : 'card',
+      paymentMethod,
       status: 'confirmed',
       subtotalCents,
       shippingCents,

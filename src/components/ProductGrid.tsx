@@ -16,7 +16,7 @@ interface ProductGridProps {
   onQuickAdd: (product: Product) => void;
 }
 
-const CATEGORIES = ['All', 'Audio', 'Lighting', 'Objects'];
+const CATEGORIES = ['All', 'Books', 'Electronics', 'Fashion', 'Home & Living'];
 
 function ProductCardImage({ product }: { product: Product }) {
   const [failed, setFailed] = useState(false);
@@ -55,22 +55,21 @@ export function ProductGrid({
 }: ProductGridProps) {
   return (
     <section id="catalog" className="mx-auto max-w-6xl px-6 py-14">
-      <div className="flex flex-col gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-6 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">
-            Curated Collection
+          <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#EA580C]">
+            Verified Marketplace
           </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#111315] sm:text-3xl">
-            Studio Catalog
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#18181B] sm:text-3xl">
+            Featured Departments
           </h2>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          {/* Interactive segmented filter tabs */}
           <div
             role="tablist"
-            aria-label="Filter products by category"
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-200/70 p-1"
+            aria-label="Filter products by department"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/70 p-1"
           >
             {CATEGORIES.map((cat) => {
               const active = selectedCategory.toLowerCase() === cat.toLowerCase();
@@ -83,8 +82,8 @@ export function ProductGrid({
                   onClick={() => onCategoryChange(cat)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
                     active
-                      ? 'bg-white text-[#111315] shadow-xs'
-                      : 'text-slate-600 hover:text-[#111315]'
+                      ? 'bg-white text-[#18181B] shadow-xs'
+                      : 'text-slate-600 hover:text-[#18181B]'
                   }`}
                 >
                   {cat}
@@ -102,9 +101,9 @@ export function ProductGrid({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search hardware or materials..."
+              placeholder="Search books, gadgets, Jamdani..."
               aria-label="Search catalog"
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-[#111315] placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none sm:w-64"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-[#18181B] placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none sm:w-64"
             />
           </div>
         </div>
@@ -128,9 +127,9 @@ export function ProductGrid({
         </div>
       ) : products.length === 0 ? (
         <div className="mt-10 rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-          <p className="font-display text-lg font-medium text-[#111315]">No matching items found</p>
+          <p className="font-display text-lg font-medium text-[#18181B]">No matching products found</p>
           <p className="mt-1 text-sm text-slate-500">
-            Clear your search filter or browse another category.
+            Clear your search query or explore another department.
           </p>
           <button
             type="button"
@@ -138,7 +137,7 @@ export function ProductGrid({
               onCategoryChange('All');
               onSearchChange('');
             }}
-            className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#111315] cursor-pointer hover:border-[#111315]"
+            className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#18181B] cursor-pointer hover:border-[#18181B]"
           >
             Reset Filters
           </button>
@@ -154,7 +153,7 @@ export function ProductGrid({
                 <button
                   type="button"
                   onClick={() => onSelectProduct(product)}
-                  className="block w-full overflow-hidden bg-slate-100 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                  className="block w-full overflow-hidden bg-slate-100 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C]"
                 >
                   <ProductCardImage product={product} />
                 </button>
@@ -162,25 +161,25 @@ export function ProductGrid({
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span className="uppercase tracking-wider">{product.category}</span>
-                    <span className="tabular-nums">
-                      {product.stock > 0 ? `${product.stock} in stock` : 'Sold out'}
+                    <span className="font-medium text-emerald-700 tabular-nums">
+                      {product.stock > 0 ? `In Stock (${product.stock})` : 'Out of Stock'}
                     </span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => onSelectProduct(product)}
-                    className="mt-1.5 block text-left font-display text-base font-semibold text-[#111315] cursor-pointer hover:text-[#1D4ED8]"
+                    className="mt-1.5 block text-left font-display text-base font-semibold text-[#18181B] cursor-pointer hover:text-[#EA580C]"
                   >
                     {product.name}
                   </button>
 
-                  <p className="mt-1 text-xs text-slate-500">{product.shortSpec}</p>
+                  <p className="mt-1 text-xs text-slate-500">{product.brandOrAuthor}</p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3.5">
-                <span className="font-mono text-sm font-medium text-[#111315] tabular-nums">
+                <span className="font-mono text-sm font-semibold text-[#18181B] tabular-nums">
                   {formatMoney(product.priceCents, currency)}
                 </span>
 
@@ -188,7 +187,7 @@ export function ProductGrid({
                   type="button"
                   disabled={product.stock <= 0}
                   onClick={() => onQuickAdd(product)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-[#111315] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 hover:border-[#111315] hover:bg-[#111315] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add to Bag</span>

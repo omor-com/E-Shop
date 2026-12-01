@@ -11,27 +11,39 @@ import type { CartItem, Order, Product, PublicConfig } from './types';
 const DEFAULT_CONFIG: PublicConfig = {
   storeName: 'E-Shop',
   canonicalUrl: 'https://e-commerce.asf.run',
-  currency: 'USD',
-  freeShippingThresholdCents: 15000,
-  shippingFeeCents: 1200,
+  currency: 'BDT',
+  freeShippingThresholdCents: 200000,
+  insideDhakaFeeCents: 6000,
+  outsideDhakaFeeCents: 12000,
   supportEmail: 'orders@e-commerce.asf.run',
   initialized: true,
   envAdminConfigured: false,
 };
 
+function isAdminPath(): boolean {
+  const normalized = window.location.pathname.replace(/\/+$/, '');
+  return normalized === '/admin';
+}
+
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isAdminPath());
   const [config, setConfig] = useState<PublicConfig>(DEFAULT_CONFIG);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeView, setActiveView] = useState<'store' | 'admin'>('store');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [recentOrder, setRecentOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => setIsAdminRoute(isAdminPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const fetchProducts = useCallback(async (category: string, query: string) => {
     setLoading(true);
@@ -65,14 +77,16 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [selectedCategory, searchQuery, fetchProducts]);
 
-  const handleNavigate = (view: 'store' | 'admin', sectionId?: string) => {
-    setActiveView(view);
-    if (view === 'store' && sectionId) {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(sectionId);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
+  const scrollToSection = (sectionId: string) => {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+  };
+
+  const returnToStorefront = () => {
+    window.history.pushState({}, '', '/');
+    setIsAdminRoute(false);
   };
 
   const addToBag = (product: Product, variant?: string, quantity = 1) => {
@@ -116,62 +130,72 @@ export default function App() {
     fetchProducts(selectedCategory, searchQuery);
   };
 
+  // Hidden Admin Portal accessible only via /admin (e.g. example.com/admin)
+  if (isAdminRoute) {
+    return (
+      <AdminConsole
+        onReturnToStore={returnToStorefront}
+        onConfigUpdated={(next) => setConfig(next)}
+        onCatalogUpdated={() => fetchProducts(selectedCategory, searchQuery)}
+      />
+    );
+  }
+
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const flagshipProduct = products.find((p) => p.featured) || products[0];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F9FA] text-[#111315]">
+    <div className="flex min-h-screen flex-col bg-[#F8F9FA] text-[#18181B]">
       <Header
         storeName={config.storeName}
         bagCount={bagCount}
-        activeView={activeView}
-        onNavigate={handleNavigate}
+        onSelectCategory={(cat) => setSelectedCategory(cat)}
+        onScrollTo={scrollToSection}
         onOpenBag={() => setBagOpen(true)}
       />
 
       <main className="flex-1">
-        {activeView === 'admin' ? (
-          <AdminConsole
-            onConfigUpdated={(next) => setConfig(next)}
-            onCatalogUpdated={() => fetchProducts(selectedCategory, searchQuery)}
-          />
-        ) : (
-          <>
-            <StorefrontHero
-              featuredProduct={flagshipProduct}
-              currency={config.currency}
-              onExploreCatalog={() => handleNavigate('store', 'catalog')}
-              onSelectProduct={(product) => setActiveProduct(product)}
-            />
+        <StorefrontHero
+          featuredProduct={flagshipProduct}
+          config={config}
+          onExploreCatalog={() => {
+            setSelectedCategory('All');
+            scrollToSection('catalog');
+          }}
+          onBrowseBooks={() => {
+            setSelectedCategory('Books');
+            scrollToSection('catalog');
+          }}
+          onSelectProduct={(product) => setActiveProduct(product)}
+        />
 
-            <ProductGrid
-              products={products}
-              currency={config.currency}
-              loading={loading}
-              error={error}
-              selectedCategory={selectedCategory}
-              searchQuery={searchQuery}
-              onCategoryChange={setSelectedCategory}
-              onSearchChange={setSearchQuery}
-              onSelectProduct={(product) => setActiveProduct(product)}
-              onQuickAdd={(product) => {
-                addToBag(product, product.variants[0], 1);
-                setBagOpen(true);
-              }}
-            />
+        <ProductGrid
+          products={products}
+          currency={config.currency}
+          loading={loading}
+          error={error}
+          selectedCategory={selectedCategory}
+          searchQuery={searchQuery}
+          onCategoryChange={setSelectedCategory}
+          onSearchChange={setSearchQuery}
+          onSelectProduct={(product) => setActiveProduct(product)}
+          onQuickAdd={(product) => {
+            addToBag(product, product.variants[0], 1);
+            setBagOpen(true);
+          }}
+        />
 
-            <TrackOrderSection currency={config.currency} initialOrder={recentOrder} />
-          </>
-        )}
+        <TrackOrderSection config={config} initialOrder={recentOrder} />
       </main>
 
+      {/* Public storefront footer strictly omits /admin links */}
       <footer className="border-t border-slate-200 bg-[#F8F9FA]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {config.storeName} ·{' '}
             <a
               href={config.canonicalUrl}
-              className="font-mono text-slate-700 hover:text-[#111315] hover:underline"
+              className="font-mono text-slate-700 hover:text-[#18181B] hover:underline"
             >
               {config.canonicalUrl.replace(/^https?:\/\//, '')}
             </a>
@@ -179,24 +203,30 @@ export default function App() {
           <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={() => handleNavigate('store', 'catalog')}
-              className="cursor-pointer hover:text-[#111315]"
+              onClick={() => {
+                setSelectedCategory('All');
+                scrollToSection('catalog');
+              }}
+              className="cursor-pointer hover:text-[#18181B]"
             >
               Catalog
             </button>
             <button
               type="button"
-              onClick={() => handleNavigate('store', 'track-order')}
-              className="cursor-pointer hover:text-[#111315]"
+              onClick={() => {
+                setSelectedCategory('Books');
+                scrollToSection('catalog');
+              }}
+              className="cursor-pointer hover:text-[#18181B]"
             >
-              Track Order
+              Books
             </button>
             <button
               type="button"
-              onClick={() => handleNavigate('admin')}
-              className="cursor-pointer hover:text-[#111315]"
+              onClick={() => scrollToSection('track-order')}
+              className="cursor-pointer hover:text-[#18181B]"
             >
-              Store Admin
+              Track Order
             </button>
           </div>
         </div>

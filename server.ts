@@ -4,7 +4,7 @@ import type { Request, Response, NextFunction } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { EShopStore } from './server/store.ts';
-import type { OrderStatus } from './server/store.ts';
+import type { OrderStatus, PaymentMethod } from './server/store.ts';
 
 export function createApp(dataDir?: string) {
   const app = express();
@@ -31,7 +31,6 @@ export function createApp(dataDir?: string) {
     next();
   };
 
-  // Health & Public Storefront Configuration
   app.get('/api/health', (_req: Request, res: Response) => {
     const config = store.getPublicConfig();
     res.json({
@@ -46,7 +45,6 @@ export function createApp(dataDir?: string) {
     res.json(store.getPublicConfig());
   });
 
-  // Catalog Routes
   app.get('/api/products', (req: Request, res: Response) => {
     const category = typeof req.query.category === 'string' ? req.query.category : undefined;
     const q = typeof req.query.q === 'string' ? req.query.q : undefined;
@@ -62,15 +60,16 @@ export function createApp(dataDir?: string) {
     res.json({ product });
   });
 
-  // Checkout & Order Tracking
   app.post('/api/orders', (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown>;
     const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
     const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim() : '';
     const customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';
+    const district = typeof body.district === 'string' ? body.district.trim() : 'Dhaka';
     const shippingAddress = typeof body.shippingAddress === 'string' ? body.shippingAddress.trim() : '';
     const postalCode = typeof body.postalCode === 'string' ? body.postalCode.trim() : '';
-    const paymentMethod = body.paymentMethod === 'cod' ? 'cod' : 'card';
+    const paymentMethod: PaymentMethod =
+      body.paymentMethod === 'bkash' ? 'bkash' : body.paymentMethod === 'card' ? 'card' : 'cod';
     const items = Array.isArray(body.items) ? body.items : [];
 
     if (!customerName || !customerEmail.includes('@') || !customerPhone || !shippingAddress || !postalCode) {
@@ -83,6 +82,7 @@ export function createApp(dataDir?: string) {
         customerName,
         customerEmail,
         customerPhone,
+        district,
         shippingAddress,
         postalCode,
         paymentMethod,
@@ -117,7 +117,6 @@ export function createApp(dataDir?: string) {
     res.json({ order });
   });
 
-  // First-Run Buyer Setup Wizard (One-time atomic claim; locked when ADMIN_PASSWORD env var is set)
   app.get('/api/setup/status', (_req: Request, res: Response) => {
     res.json(store.getSetupStatus());
   });
@@ -126,7 +125,7 @@ export function createApp(dataDir?: string) {
     const body = req.body as Record<string, unknown>;
     const storeName = typeof body.storeName === 'string' ? body.storeName : 'E-Shop';
     const canonicalUrl = typeof body.canonicalUrl === 'string' ? body.canonicalUrl : 'https://e-commerce.asf.run';
-    const currency = typeof body.currency === 'string' ? body.currency : 'USD';
+    const currency = typeof body.currency === 'string' ? body.currency : 'BDT';
     const supportEmail = typeof body.supportEmail === 'string' ? body.supportEmail : '';
     const adminEmail = typeof body.adminEmail === 'string' ? body.adminEmail : '';
     const adminPassword = typeof body.adminPassword === 'string' ? body.adminPassword : '';
@@ -151,7 +150,6 @@ export function createApp(dataDir?: string) {
     }
   });
 
-  // Admin Authentication & Management Routes
   app.post('/api/admin/login', (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown>;
     const email = typeof body.email === 'string' ? body.email : '';
@@ -175,7 +173,11 @@ export function createApp(dataDir?: string) {
   app.post('/api/admin/products', requireAdmin, (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown>;
     const name = typeof body.name === 'string' ? body.name.trim() : '';
-    const category = typeof body.category === 'string' ? body.category.trim() : 'Objects';
+    const brandOrAuthor =
+      typeof body.brandOrAuthor === 'string' && body.brandOrAuthor.trim()
+        ? body.brandOrAuthor.trim()
+        : 'E-Shop Curated';
+    const category = typeof body.category === 'string' ? body.category.trim() : 'Books';
     const priceCents = Math.round(Number(body.priceCents || 0));
     const stock = Math.max(0, Math.floor(Number(body.stock || 0)));
     if (!name || !Number.isFinite(priceCents) || priceCents < 0) {
@@ -184,20 +186,21 @@ export function createApp(dataDir?: string) {
     }
     const product = store.createProduct({
       name,
+      brandOrAuthor,
       category,
       priceCents,
       stock,
       imageUrl:
         typeof body.imageUrl === 'string' && body.imageUrl.startsWith('/')
           ? body.imageUrl
-          : '/src/assets/images/product_leather_folio_1796091597760.jpg',
-      shortSpec: typeof body.shortSpec === 'string' ? body.shortSpec.trim() : 'Limited Production',
+          : '/src/assets/images/bd_tech_playbook_1796092547736.jpg',
+      shortSpec: typeof body.shortSpec === 'string' ? body.shortSpec.trim() : 'In Stock · Nationwide Delivery',
       description:
         typeof body.description === 'string'
           ? body.description.trim()
-          : 'Architectural studio hardware crafted to precision tolerances.',
+          : 'Quality checked retail product available with Cash on Delivery across Bangladesh.',
       dimensions: typeof body.dimensions === 'string' ? body.dimensions.trim() : 'Standard',
-      materials: typeof body.materials === 'string' ? body.materials.trim() : 'Anodized Aluminum',
+      materials: typeof body.materials === 'string' ? body.materials.trim() : 'Retail Grade',
       variants: Array.isArray(body.variants)
         ? body.variants.map(String).filter(Boolean)
         : ['Standard'],
@@ -259,6 +262,15 @@ export function createApp(dataDir?: string) {
         : {}),
       ...(typeof body.currency === 'string' && body.currency.trim()
         ? { currency: body.currency.trim().toUpperCase().slice(0, 3) }
+        : {}),
+      ...(typeof body.insideDhakaFeeCents === 'number' && body.insideDhakaFeeCents >= 0
+        ? { insideDhakaFeeCents: Math.round(body.insideDhakaFeeCents) }
+        : {}),
+      ...(typeof body.outsideDhakaFeeCents === 'number' && body.outsideDhakaFeeCents >= 0
+        ? { outsideDhakaFeeCents: Math.round(body.outsideDhakaFeeCents) }
+        : {}),
+      ...(typeof body.freeShippingThresholdCents === 'number' && body.freeShippingThresholdCents >= 0
+        ? { freeShippingThresholdCents: Math.round(body.freeShippingThresholdCents) }
         : {}),
     });
     res.json({ settings });
