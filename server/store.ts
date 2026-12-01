@@ -9,6 +9,9 @@ export interface Product {
   brandOrAuthor: string;
   category: string;
   priceCents: number;
+  compareAtCents?: number;
+  rating: number;
+  reviewCount: number;
   stock: number;
   imageUrl: string;
   shortSpec: string;
@@ -40,6 +43,8 @@ export interface Order {
   shippingAddress: string;
   postalCode: string;
   paymentMethod: PaymentMethod;
+  promoCode?: string;
+  discountCents?: number;
   status: OrderStatus;
   subtotalCents: number;
   shippingCents: number;
@@ -80,6 +85,9 @@ const DEFAULT_PRODUCTS: Product[] = [
     brandOrAuthor: 'Collector Edition · Hardcover',
     category: 'Books',
     priceCents: 145000,
+    compareAtCents: 185000,
+    rating: 4.9,
+    reviewCount: 184,
     stock: 42,
     imageUrl: '/src/assets/images/bd_books_boxset_1796092546258.jpg',
     shortSpec: '5 Hardcover Volumes · Archival Slipcase',
@@ -94,9 +102,12 @@ const DEFAULT_PRODUCTS: Product[] = [
     id: 'prod_anc_earbuds',
     slug: 'auralis-pro-anc-earbuds',
     name: 'Auralis Pro ANC Wireless Earbuds',
-    brandOrAuthor: 'Auralis Audio · Official Warranty',
+    brandOrAuthor: 'Auralis Audio · 12-Month Warranty',
     category: 'Electronics',
     priceCents: 349000,
+    compareAtCents: 420000,
+    rating: 4.8,
+    reviewCount: 96,
     stock: 28,
     imageUrl: '/src/assets/images/bd_anc_earbuds_1796092546217.jpg',
     shortSpec: '42dB Hybrid ANC · 36h USB-C Battery',
@@ -114,6 +125,9 @@ const DEFAULT_PRODUCTS: Product[] = [
     brandOrAuthor: 'Karigor Loom · Handwoven',
     category: 'Fashion',
     priceCents: 285000,
+    compareAtCents: 330000,
+    rating: 4.9,
+    reviewCount: 73,
     stock: 19,
     imageUrl: '/src/assets/images/bd_jamdani_panjabi_1796092547494.jpg',
     shortSpec: '100% Combed Cotton · Geometric Jamdani',
@@ -125,12 +139,114 @@ const DEFAULT_PRODUCTS: Product[] = [
     featured: true,
   },
   {
+    id: 'prod_misir_ali_books',
+    slug: 'bengali-mystery-trilogy-hardcover',
+    name: 'Rahasya & Chhayashikar Mystery Set (3 Vol.)',
+    brandOrAuthor: 'Samir Roy & Ananya · Hardcover',
+    category: 'Books',
+    priceCents: 115000,
+    compareAtCents: 138000,
+    rating: 4.8,
+    reviewCount: 112,
+    stock: 34,
+    imageUrl: '/src/assets/images/bd_misir_ali_books_1796093437645.jpg',
+    shortSpec: '3 Hardcover Novels · Gold Foil Spine',
+    description:
+      'Atmospheric Bengali detective and psychological mystery trilogy printed on natural cream paper with sewn binding and matte laminated dust jackets.',
+    dimensions: '215 x 145 x 95 mm',
+    materials: 'Board Hardcover, Sewn Binding',
+    variants: ['Full 3-Book Set', 'Signed Bookmark Edition'],
+    featured: false,
+  },
+  {
+    id: 'prod_smartwatch_pro',
+    slug: 'chronos-amoled-smartwatch-pro',
+    name: 'Chronos AMOLED Smartwatch Pro',
+    brandOrAuthor: 'Chronos Labs · Official Warranty',
+    category: 'Electronics',
+    priceCents: 429000,
+    compareAtCents: 499000,
+    rating: 4.7,
+    reviewCount: 64,
+    stock: 22,
+    imageUrl: '/src/assets/images/bd_smartwatch_pro_1796093437659.jpg',
+    shortSpec: '1.9" AMOLED · Bluetooth Calling · 14d',
+    description:
+      'High-brightness 1000-nit AMOLED display watch with 5ATM water resistance, continuous heart-rate tracking, and Bangla/English notification rendering.',
+    dimensions: '44 x 38 x 10.5 mm',
+    materials: 'Anodized Alloy Case, Fluoroelastomer Strap',
+    variants: ['Matte Charcoal', 'Deep Slate'],
+    featured: false,
+  },
+  {
+    id: 'prod_muslin_saree',
+    slug: 'tangail-emerald-muslin-jamdani-saree',
+    name: 'Tangail Emerald Gold Muslin Jamdani',
+    brandOrAuthor: 'Tangail Weaver Guild · Handloom',
+    category: 'Fashion',
+    priceCents: 650000,
+    compareAtCents: 740000,
+    rating: 5.0,
+    reviewCount: 41,
+    stock: 9,
+    imageUrl: '/src/assets/images/bd_muslin_saree_1796093438172.jpg',
+    shortSpec: '100-Count Cotton Muslin · Zari Pallu',
+    description:
+      'Authentic Tangail handloom muslin Jamdani woven in deep forest emerald with traditional gold paisley motifs and an intricate ceremonial border.',
+    dimensions: '12 Hat (5.5m) + Blouse Piece',
+    materials: '100-Count Cotton Muslin, Metallic Zari',
+    variants: ['Emerald & Gold', 'Midnight & Gold'],
+    featured: true,
+  },
+  {
+    id: 'prod_compact_keyboard',
+    slug: 'k75-wireless-mechanical-keyboard',
+    name: 'K75 Wireless Mechanical Keyboard',
+    brandOrAuthor: 'K75 Hardware · Hot-Swap',
+    category: 'Electronics',
+    priceCents: 540000,
+    compareAtCents: 620000,
+    rating: 4.9,
+    reviewCount: 58,
+    stock: 15,
+    imageUrl: '/src/assets/images/bd_compact_keyboard_1796093439307.jpg',
+    shortSpec: 'Tri-Mode 2.4G/BT · Rotary Knob · PBT',
+    description:
+      '75% gasket-mounted wireless mechanical keyboard featuring lubricated tactile switches, aluminum volume encoder, and 4000mAh battery.',
+    dimensions: '325 x 136 x 34 mm',
+    materials: 'Aluminum Top Frame, PBT Keycaps',
+    variants: ['Tactile Brown Switch', 'Linear Red Switch'],
+    featured: false,
+  },
+  {
+    id: 'prod_cane_lamp',
+    slug: 'sylhet-cane-brass-table-lamp',
+    name: 'Sylhet Woven Cane & Brass Table Lamp',
+    brandOrAuthor: 'Sylhet Cane Studio · Handcrafted',
+    category: 'Home & Living',
+    priceCents: 265000,
+    compareAtCents: 310000,
+    rating: 4.8,
+    reviewCount: 37,
+    stock: 14,
+    imageUrl: '/src/assets/images/bd_cane_lamp_1796093439107.jpg',
+    shortSpec: 'Natural Rattan Shade · Brushed Brass',
+    description:
+      'Warm ambient bedside and study lamp pairing handwoven Sylheti rattan cane lattice with a weighted brushed brass column and 2700K LED bulb.',
+    dimensions: '320 x 440 mm',
+    materials: 'Treated Rattan Cane, Brushed Brass',
+    variants: ['Warm 2700K Bulb Included', 'Lamp Base Only'],
+    featured: false,
+  },
+  {
     id: 'prod_gan_charger',
     slug: 'voltcore-65w-gan-fast-charger',
     name: 'VoltCore 65W GaN 3-Port Charger',
     brandOrAuthor: 'VoltCore Tech · 18-Month Warranty',
     category: 'Electronics',
     priceCents: 189000,
+    rating: 4.8,
+    reviewCount: 129,
     stock: 35,
     imageUrl: '/src/assets/images/bd_gan_charger_1796092547160.jpg',
     shortSpec: 'Dual USB-C PD 3.0 · Braided 2m Cable',
@@ -148,6 +264,8 @@ const DEFAULT_PRODUCTS: Product[] = [
     brandOrAuthor: 'Gramin Craft · Artisan Guild',
     category: 'Home & Living',
     priceCents: 220000,
+    rating: 4.9,
+    reviewCount: 49,
     stock: 16,
     imageUrl: '/src/assets/images/bd_nakshi_throw_1796092547585.jpg',
     shortSpec: '100% Organic Cotton · Hand Embroidered',
@@ -159,12 +277,33 @@ const DEFAULT_PRODUCTS: Product[] = [
     featured: false,
   },
   {
+    id: 'prod_terracotta_tea',
+    slug: 'bogura-terracotta-tea-set',
+    name: 'Bogura Terracotta Teapot & Cup Set',
+    brandOrAuthor: 'Matir Craft · Kiln Fired',
+    category: 'Home & Living',
+    priceCents: 138000,
+    rating: 4.7,
+    reviewCount: 28,
+    stock: 25,
+    imageUrl: '/src/assets/images/bd_terracotta_tea_1796093439728.jpg',
+    shortSpec: '750ml Kettle · 2 Stoneware Cups',
+    description:
+      'Seasoned red-clay teapot with woven jute handle wrap accompanied by two speckled stoneware tea cups for slow Sylheti Cha brewing.',
+    dimensions: '750ml Pot · 180ml Cups',
+    materials: 'Natural Terracotta Clay, Jute, Stoneware',
+    variants: ['Teapot + 2 Cups', 'Teapot + 4 Cups'],
+    featured: false,
+  },
+  {
     id: 'prod_tech_playbook',
     slug: 'the-startup-engineering-playbook',
     name: 'The Startup & Technology Playbook',
     brandOrAuthor: 'David Chen · International Edition',
     category: 'Books',
     priceCents: 98000,
+    rating: 4.8,
+    reviewCount: 86,
     stock: 54,
     imageUrl: '/src/assets/images/bd_tech_playbook_1796092547736.jpg',
     shortSpec: 'Hardcover · 412 Pages · English',
@@ -219,13 +358,12 @@ export class EShopStore {
           parsed &&
           Array.isArray(parsed.products) &&
           parsed.settings &&
-          typeof parsed.settings.insideDhakaFeeCents === 'number' &&
-          parsed.products.some((p) => p.id === 'prod_bangla_classics')
+          parsed.products.some((p) => p.id === 'prod_muslin_saree')
         ) {
           return parsed;
         }
       } catch {
-        // Fall through to default state if store file is malformed or from older schema
+        // Fall through to default state if malformed or outdated seed
       }
     }
 
@@ -355,15 +493,10 @@ export class EShopStore {
       return null;
     }
 
-    if (!this.state.admin) {
-      return null;
-    }
-    if (normalizedEmail !== this.state.admin.email) {
-      return null;
-    }
-    if (!verifyPasswordHash(password, this.state.admin.passwordHash)) {
-      return null;
-    }
+    if (!this.state.admin) return null;
+    if (normalizedEmail !== this.state.admin.email) return null;
+    if (!verifyPasswordHash(password, this.state.admin.passwordHash)) return null;
+
     return {
       token: this.issueSessionToken(this.state.admin.email),
       adminEmail: this.state.admin.email,
@@ -390,18 +523,14 @@ export class EShopStore {
     const expectedSig = crypto.createHmac('sha256', this.signingKey).update(encoded).digest('base64url');
     const a = Buffer.from(sig, 'utf8');
     const b = Buffer.from(expectedSig, 'utf8');
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return null;
-    }
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
     try {
       const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
         sub: string;
         role: string;
         exp: number;
       };
-      if (!parsed.exp || parsed.exp < Date.now() || parsed.role !== 'admin') {
-        return null;
-      }
+      if (!parsed.exp || parsed.exp < Date.now() || parsed.role !== 'admin') return null;
       return { email: parsed.sub, role: parsed.role };
     } catch {
       return null;
@@ -432,7 +561,13 @@ export class EShopStore {
     return this.state.products.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
   }
 
-  createProduct(input: Omit<Product, 'id' | 'slug'> & { slug?: string }): Product {
+  createProduct(
+    input: Omit<Product, 'id' | 'slug' | 'rating' | 'reviewCount'> & {
+      slug?: string;
+      rating?: number;
+      reviewCount?: number;
+    },
+  ): Product {
     const id = `prod_${crypto.randomBytes(4).toString('hex')}`;
     const slug =
       input.slug?.trim() ||
@@ -444,6 +579,8 @@ export class EShopStore {
       ...input,
       id,
       slug: slug || id,
+      rating: input.rating ?? 4.9,
+      reviewCount: input.reviewCount ?? 1,
     };
     this.state.products.unshift(product);
     this.persist();
@@ -481,6 +618,7 @@ export class EShopStore {
     shippingAddress: string;
     postalCode: string;
     paymentMethod: PaymentMethod;
+    promoCode?: string;
     items: Array<{ productId: string; variant?: string; quantity: number }>;
   }): Order {
     if (!input.items || input.items.length === 0) {
@@ -488,6 +626,7 @@ export class EShopStore {
     }
     const verifiedItems: OrderItem[] = [];
     let subtotalCents = 0;
+    let hasBooks = false;
 
     for (const reqItem of input.items) {
       const qty = Math.floor(Number(reqItem.quantity));
@@ -500,6 +639,9 @@ export class EShopStore {
       }
       if (product.stock < qty) {
         throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
+      }
+      if (product.category === 'Books') {
+        hasBooks = true;
       }
       const variant =
         reqItem.variant && product.variants.includes(reqItem.variant)
@@ -523,10 +665,22 @@ export class EShopStore {
       }
     }
 
+    const code = input.promoCode?.trim().toUpperCase() || '';
+    let discountCents = 0;
+    let appliedPromo: string | undefined;
+    if (code === 'DHAKA100' && subtotalCents >= 150000) {
+      discountCents = 10000;
+      appliedPromo = 'DHAKA100';
+    } else if (code === 'BOOKFAIR10' && hasBooks) {
+      discountCents = Math.round(subtotalCents * 0.1);
+      appliedPromo = 'BOOKFAIR10';
+    }
+
+    const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
     const normalizedDistrict = input.district.trim() || 'Dhaka';
     const isDhaka = normalizedDistrict.toLowerCase() === 'dhaka';
     const shippingCents =
-      subtotalCents >= this.state.settings.freeShippingThresholdCents
+      discountedSubtotal >= this.state.settings.freeShippingThresholdCents
         ? 0
         : isDhaka
           ? this.state.settings.insideDhakaFeeCents
@@ -546,10 +700,11 @@ export class EShopStore {
       shippingAddress: input.shippingAddress.trim(),
       postalCode: input.postalCode.trim(),
       paymentMethod,
+      ...(appliedPromo ? { promoCode: appliedPromo, discountCents } : {}),
       status: 'confirmed',
       subtotalCents,
       shippingCents,
-      totalCents: subtotalCents + shippingCents,
+      totalCents: discountedSubtotal + shippingCents,
       items: verifiedItems,
       createdAt: new Date().toISOString(),
     };

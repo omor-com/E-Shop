@@ -1,4 +1,4 @@
--- E-Shop Initial Catalog Seed Data (Bangladeshi Marketplace Edition)
+-- E-Shop Initial Catalog Seed Data (12 Products — Bangladeshi Marketplace Edition)
 -- Safe to re-run (idempotent via ON CONFLICT DO NOTHING).
 
 INSERT INTO products (
@@ -25,7 +25,7 @@ INSERT INTO products (
     'prod_anc_earbuds',
     'auralis-pro-anc-earbuds',
     'Auralis Pro ANC Wireless Earbuds',
-    'Auralis Audio · Official Warranty',
+    'Auralis Audio · 12-Month Warranty',
     'Electronics',
     349000,
     28,
@@ -52,6 +52,86 @@ INSERT INTO products (
     'Handloom Combed Cotton, Shell Buttons',
     '["Size M", "Size L", "Size XL"]'::jsonb,
     TRUE
+  ),
+  (
+    'prod_misir_ali_books',
+    'bengali-mystery-trilogy-hardcover',
+    'Rahasya & Chhayashikar Mystery Set (3 Vol.)',
+    'Samir Roy & Ananya · Hardcover',
+    'Books',
+    115000,
+    34,
+    '/src/assets/images/bd_misir_ali_books_1796093437645.jpg',
+    '3 Hardcover Novels · Gold Foil Spine',
+    'Atmospheric Bengali detective and psychological mystery trilogy printed on natural cream paper with sewn binding and matte laminated dust jackets.',
+    '215 x 145 x 95 mm',
+    'Board Hardcover, Sewn Binding',
+    '["Full 3-Book Set", "Signed Bookmark Edition"]'::jsonb,
+    FALSE
+  ),
+  (
+    'prod_smartwatch_pro',
+    'chronos-amoled-smartwatch-pro',
+    'Chronos AMOLED Smartwatch Pro',
+    'Chronos Labs · Official Warranty',
+    'Electronics',
+    429000,
+    22,
+    '/src/assets/images/bd_smartwatch_pro_1796093437659.jpg',
+    '1.9" AMOLED · Bluetooth Calling · 14d',
+    'High-brightness 1000-nit AMOLED display watch with 5ATM water resistance, continuous heart-rate tracking, and Bangla/English notification rendering.',
+    '44 x 38 x 10.5 mm',
+    'Anodized Alloy Case, Fluoroelastomer Strap',
+    '["Matte Charcoal", "Deep Slate"]'::jsonb,
+    FALSE
+  ),
+  (
+    'prod_muslin_saree',
+    'tangail-emerald-muslin-jamdani-saree',
+    'Tangail Emerald Gold Muslin Jamdani',
+    'Tangail Weaver Guild · Handloom',
+    'Fashion',
+    650000,
+    9,
+    '/src/assets/images/bd_muslin_saree_1796093438172.jpg',
+    '100-Count Cotton Muslin · Zari Pallu',
+    'Authentic Tangail handloom muslin Jamdani woven in deep forest emerald with traditional gold paisley motifs and an intricate ceremonial border.',
+    '12 Hat (5.5m) + Blouse Piece',
+    '100-Count Cotton Muslin, Metallic Zari',
+    '["Emerald & Gold", "Midnight & Gold"]'::jsonb,
+    TRUE
+  ),
+  (
+    'prod_compact_keyboard',
+    'k75-wireless-mechanical-keyboard',
+    'K75 Wireless Mechanical Keyboard',
+    'K75 Hardware · Hot-Swap',
+    'Electronics',
+    540000,
+    15,
+    '/src/assets/images/bd_compact_keyboard_1796093439307.jpg',
+    'Tri-Mode 2.4G/BT · Rotary Knob · PBT',
+    '75% gasket-mounted wireless mechanical keyboard featuring lubricated tactile switches, aluminum volume encoder, and 4000mAh battery.',
+    '325 x 136 x 34 mm',
+    'Aluminum Top Frame, PBT Keycaps',
+    '["Tactile Brown Switch", "Linear Red Switch"]'::jsonb,
+    FALSE
+  ),
+  (
+    'prod_cane_lamp',
+    'sylhet-cane-brass-table-lamp',
+    'Sylhet Woven Cane & Brass Table Lamp',
+    'Sylhet Cane Studio · Handcrafted',
+    'Home & Living',
+    265000,
+    14,
+    '/src/assets/images/bd_cane_lamp_1796093439107.jpg',
+    'Natural Rattan Shade · Brushed Brass',
+    'Warm ambient bedside and study lamp pairing handwoven Sylheti rattan cane lattice with a weighted brushed brass column and 2700K LED bulb.',
+    '320 x 440 mm',
+    'Treated Rattan Cane, Brushed Brass',
+    '["Warm 2700K Bulb Included", "Lamp Base Only"]'::jsonb,
+    FALSE
   ),
   (
     'prod_gan_charger',
@@ -83,6 +163,22 @@ INSERT INTO products (
     '150 x 220 cm',
     '100% Hand-Spun Cotton',
     '["Terracotta & Cream", "Indigo & Cream"]'::jsonb,
+    FALSE
+  ),
+  (
+    'prod_terracotta_tea',
+    'bogura-terracotta-tea-set',
+    'Bogura Terracotta Teapot & Cup Set',
+    'Matir Craft · Kiln Fired',
+    'Home & Living',
+    138000,
+    25,
+    '/src/assets/images/bd_terracotta_tea_1796093439728.jpg',
+    '750ml Kettle · 2 Stoneware Cups',
+    'Seasoned red-clay teapot with woven jute handle wrap accompanied by two speckled stoneware tea cups for slow Sylheti Cha brewing.',
+    '750ml Pot · 180ml Cups',
+    'Natural Terracotta Clay, Jute, Stoneware',
+    '["Teapot + 2 Cups", "Teapot + 4 Cups"]'::jsonb,
     FALSE
   ),
   (

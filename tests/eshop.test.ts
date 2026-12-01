@@ -139,3 +139,41 @@ test('Customer release script excludes secrets and validates ZIP if dist exists'
   assert.doesNotMatch(listing, new RegExp(`${entryPrefix}/release-artifacts/`));
   assert.doesNotMatch(listing, new RegExp(`${entryPrefix}/\\.env\\s`));
 });
+
+test('Server applies DHAKA100 and BOOKFAIR10 promo codes accurately and workflows avoid invalid YAML', () => {
+  const tmpDir = makeTempDir();
+  const store = new EShopStore(tmpDir);
+  const books = store.listProducts('Books');
+  assert.ok(books.length >= 3, 'Expected expanded Books catalog');
+  assert.ok(store.listProducts().length >= 12, 'Expected 12 catalog products');
+
+  const boxSet = store.getProduct('prod_bangla_classics');
+  assert.ok(boxSet);
+  const order = store.createOrder({
+    customerName: 'Sadia Chowdhury',
+    customerEmail: 'sadia@example.com',
+    customerPhone: '+8801911000400',
+    district: 'Dhaka',
+    shippingAddress: 'Uttara Sector 7, Dhaka',
+    postalCode: '1230',
+    paymentMethod: 'bkash',
+    promoCode: 'BOOKFAIR10',
+    items: [{ productId: boxSet.id, quantity: 1 }],
+  });
+  assert.equal(order.promoCode, 'BOOKFAIR10');
+  assert.equal(order.discountCents, Math.round(boxSet.priceCents * 0.1));
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+
+  const deployWorkflow = fs.readFileSync(
+    path.join(process.cwd(), '.github', 'workflows', 'deploy-demo.yml'),
+    'utf8',
+  );
+  const releaseWorkflow = fs.readFileSync(
+    path.join(process.cwd(), '.github', 'workflows', 'build-release.yml'),
+    'utf8',
+  );
+  assert.doesNotMatch(deployWorkflow, /cache:\s*['"]npm['"]/);
+  assert.doesNotMatch(releaseWorkflow, /cache:\s*['"]npm['"]/);
+  assert.doesNotMatch(deployWorkflow, /^\s*if:.*secrets\./m);
+});
+

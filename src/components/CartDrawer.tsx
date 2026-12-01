@@ -29,6 +29,7 @@ export function CartDrawer({
   const [shippingAddress, setShippingAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  const [promoCode, setPromoCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -39,11 +40,23 @@ export function CartDrawer({
     (sum, item) => sum + item.product.priceCents * item.quantity,
     0,
   );
-  const qualifiesFreeShipping = subtotalCents >= config.freeShippingThresholdCents;
+  const normalizedPromo = promoCode.trim().toUpperCase();
+  const hasBooks = items.some((i) => i.product.category === 'Books');
+  let discountCents = 0;
+  let appliedPromo: string | undefined;
+  if (normalizedPromo === 'DHAKA100' && subtotalCents >= 150000) {
+    discountCents = 10000;
+    appliedPromo = 'DHAKA100';
+  } else if (normalizedPromo === 'BOOKFAIR10' && hasBooks) {
+    discountCents = Math.round(subtotalCents * 0.1);
+    appliedPromo = 'BOOKFAIR10';
+  }
+  const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
+  const qualifiesFreeShipping = discountedSubtotal >= config.freeShippingThresholdCents;
   const deliveryRate =
     district === 'Dhaka' ? config.insideDhakaFeeCents : config.outsideDhakaFeeCents;
   const shippingCents = items.length === 0 || qualifiesFreeShipping ? 0 : deliveryRate;
-  const totalCents = subtotalCents + shippingCents;
+  const totalCents = discountedSubtotal + shippingCents;
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +74,7 @@ export function CartDrawer({
           shippingAddress,
           postalCode,
           paymentMethod,
+          promoCode: appliedPromo,
           items: items.map((i) => ({
             productId: i.product.id,
             variant: i.variant,
@@ -80,6 +94,7 @@ export function CartDrawer({
           shippingAddress,
           postalCode,
           paymentMethod,
+          ...(appliedPromo ? { promoCode: appliedPromo, discountCents } : {}),
           status: 'confirmed',
           subtotalCents,
           shippingCents,
@@ -380,6 +395,22 @@ export function CartDrawer({
                   </button>
                 </div>
 
+                <div className="space-y-1.5">
+                  <input
+                    type="text"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
+                    placeholder="Voucher code (try DHAKA100 or BOOKFAIR10)"
+                    aria-label="Voucher code"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs uppercase focus:border-[#EA580C] focus:outline-none"
+                  />
+                  {appliedPromo && (
+                    <p className="text-xs font-medium text-emerald-700">
+                      Applied {appliedPromo} (-{formatMoney(discountCents, config.currency)})
+                    </p>
+                  )}
+                </div>
+
                 {error && (
                   <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                     {error}
@@ -393,6 +424,14 @@ export function CartDrawer({
                       {formatMoney(subtotalCents, config.currency)}
                     </span>
                   </div>
+                  {discountCents > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Voucher ({appliedPromo})</span>
+                      <span className="font-mono tabular-nums">
+                        -{formatMoney(discountCents, config.currency)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-slate-600">
                     <span>Delivery ({district === 'Dhaka' ? 'Inside Dhaka' : district})</span>
                     <span className="font-mono tabular-nums">

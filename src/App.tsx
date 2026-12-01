@@ -26,8 +26,15 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [recentOrder, setRecentOrder] = useState<Order | null>(null);
   const [demoOrders, setDemoOrders] = useState<Order[]>([]);
+
+  const toggleWishlist = (productId: string) => {
+    setWishlistIds((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
+    );
+  };
 
   useEffect(() => {
     const onPopState = () => setIsAdminRoute(isAdminPath());
@@ -197,8 +204,10 @@ export default function App() {
           error={error}
           selectedCategory={selectedCategory}
           searchQuery={searchQuery}
+          wishlistIds={wishlistIds}
           onCategoryChange={setSelectedCategory}
           onSearchChange={setSearchQuery}
+          onToggleWishlist={toggleWishlist}
           onSelectProduct={(product) => setActiveProduct(product)}
           onQuickAdd={(product) => {
             addToBag(product, product.variants[0], 1);
@@ -261,6 +270,8 @@ export default function App() {
         key={activeProduct?.id || 'closed'}
         product={activeProduct}
         currency={config.currency}
+        isSaved={Boolean(activeProduct && wishlistIds.includes(activeProduct.id))}
+        onToggleWishlist={toggleWishlist}
         onClose={() => setActiveProduct(null)}
         onAddToBag={addToBag}
       />

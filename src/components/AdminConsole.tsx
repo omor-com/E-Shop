@@ -16,11 +16,17 @@ interface SetupStatus {
 
 const IMAGE_PRESETS = [
   { label: 'Bangla Books Box Set', url: '/src/assets/images/bd_books_boxset_1796092546258.jpg' },
-  { label: 'ANC Wireless Earbuds', url: '/src/assets/images/bd_anc_earbuds_1796092546217.jpg' },
-  { label: 'Jamdani Panjabi', url: '/src/assets/images/bd_jamdani_panjabi_1796092547494.jpg' },
-  { label: '65W GaN Fast Charger', url: '/src/assets/images/bd_gan_charger_1796092547160.jpg' },
-  { label: 'Nakshi Kantha Throw', url: '/src/assets/images/bd_nakshi_throw_1796092547585.jpg' },
+  { label: 'Mystery Trilogy Books', url: '/src/assets/images/bd_misir_ali_books_1796093437645.jpg' },
   { label: 'Startup Playbook Book', url: '/src/assets/images/bd_tech_playbook_1796092547736.jpg' },
+  { label: 'ANC Wireless Earbuds', url: '/src/assets/images/bd_anc_earbuds_1796092546217.jpg' },
+  { label: 'AMOLED Smartwatch Pro', url: '/src/assets/images/bd_smartwatch_pro_1796093437659.jpg' },
+  { label: 'K75 Wireless Keyboard', url: '/src/assets/images/bd_compact_keyboard_1796093439307.jpg' },
+  { label: '65W GaN Fast Charger', url: '/src/assets/images/bd_gan_charger_1796092547160.jpg' },
+  { label: 'Jamdani Panjabi', url: '/src/assets/images/bd_jamdani_panjabi_1796092547494.jpg' },
+  { label: 'Emerald Muslin Jamdani Saree', url: '/src/assets/images/bd_muslin_saree_1796093438172.jpg' },
+  { label: 'Sylhet Cane Brass Lamp', url: '/src/assets/images/bd_cane_lamp_1796093439107.jpg' },
+  { label: 'Nakshi Kantha Throw', url: '/src/assets/images/bd_nakshi_throw_1796092547585.jpg' },
+  { label: 'Bogura Terracotta Tea Set', url: '/src/assets/images/bd_terracotta_tea_1796093439728.jpg' },
 ];
 
 export function AdminConsole({

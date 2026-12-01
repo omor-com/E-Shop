@@ -70,6 +70,7 @@ export function createApp(dataDir?: string) {
     const postalCode = typeof body.postalCode === 'string' ? body.postalCode.trim() : '';
     const paymentMethod: PaymentMethod =
       body.paymentMethod === 'bkash' ? 'bkash' : body.paymentMethod === 'card' ? 'card' : 'cod';
+    const promoCode = typeof body.promoCode === 'string' ? body.promoCode.trim() : undefined;
     const items = Array.isArray(body.items) ? body.items : [];
 
     if (!customerName || !customerEmail.includes('@') || !customerPhone || !shippingAddress || !postalCode) {
@@ -86,6 +87,7 @@ export function createApp(dataDir?: string) {
         shippingAddress,
         postalCode,
         paymentMethod,
+        promoCode,
         items: items.map((item: Record<string, unknown>) => ({
           productId: String(item.productId || ''),
           variant: typeof item.variant === 'string' ? item.variant : undefined,

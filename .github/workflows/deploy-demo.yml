@@ -31,10 +31,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm install --no-audit --no-fund
 
       - name: Run type checks
         run: npm run lint
@@ -60,27 +59,29 @@ jobs:
         with:
           path: dist
 
-      - name: Deploy Preview to Vercel (Non-Production Branches)
-        if: github.ref != 'refs/heads/main' && secrets.VERCEL_TOKEN != ''
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Deploy to Vercel (when VERCEL_TOKEN secret is configured)
+        if: github.event_name != 'pull_request'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN not configured; skipping Vercel deployment and using GitHub Pages job."
+            exit 0
+          fi
+          npx --yes vercel@latest pull --yes --environment=$([ "$GITHUB_REF_NAME" = "main" ] && echo "production" || echo "preview") --token="$VERCEL_TOKEN"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            npx --yes vercel@latest deploy --prod --token="$VERCEL_TOKEN"
+          else
+            npx --yes vercel@latest deploy --token="$VERCEL_TOKEN"
+          fi
 
-      - name: Deploy Production to Vercel (e-commerce.asf.run)
-        if: github.ref == 'refs/heads/main' && secrets.VERCEL_TOKEN != ''
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod'
-
-  deploy-pages-fallback:
-    name: Deploy Compiled Static Demo to GitHub Pages
+  deploy-pages:
+    name: Deploy Compiled Demo to GitHub Pages
     needs: build-and-verify
-    if: github.ref == 'refs/heads/main' && vars.USE_GITHUB_PAGES != 'false'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

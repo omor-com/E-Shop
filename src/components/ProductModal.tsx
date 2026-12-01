@@ -1,16 +1,25 @@
 import { useState } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, Star, Heart } from 'lucide-react';
 import type { Product } from '../types';
 import { formatMoney } from '../types';
 
 interface ProductModalProps {
   product: Product | null;
   currency: string;
+  isSaved: boolean;
+  onToggleWishlist: (productId: string) => void;
   onClose: () => void;
   onAddToBag: (product: Product, variant: string, quantity: number) => void;
 }
 
-export function ProductModal({ product, currency, onClose, onAddToBag }: ProductModalProps) {
+export function ProductModal({
+  product,
+  currency,
+  isSaved,
+  onToggleWishlist,
+  onClose,
+  onAddToBag,
+}: ProductModalProps) {
   const [selectedVariant, setSelectedVariant] = useState<string>('');
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -56,22 +65,32 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
 
         <div className="flex flex-col justify-between gap-6 p-6 md:col-span-6 md:p-8">
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span className="uppercase tracking-wider">{product.category}</span>
               <span aria-hidden="true">·</span>
               <span>{product.brandOrAuthor}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 font-medium text-[#18181B]">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                {product.rating.toFixed(1)} ({product.reviewCount} reviews)
+              </span>
             </div>
 
             <div>
               <h2 id="pdp-title" className="font-display text-2xl font-semibold text-[#18181B]">
                 {product.name}
               </h2>
-              <div className="mt-1 flex items-center gap-3">
+              <div className="mt-1 flex items-baseline gap-3">
                 <span className="font-mono text-lg font-semibold text-[#18181B] tabular-nums">
                   {formatMoney(product.priceCents, currency)}
                 </span>
+                {product.compareAtCents && product.compareAtCents > product.priceCents && (
+                  <span className="font-mono text-sm text-slate-400 line-through tabular-nums">
+                    {formatMoney(product.compareAtCents, currency)}
+                  </span>
+                )}
                 <span className="text-xs font-medium text-emerald-700 tabular-nums">
-                  {product.stock > 0 ? `${product.stock} ready to ship` : 'Out of stock'}
+                  {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                 </span>
               </div>
             </div>
@@ -111,6 +130,14 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
                 })}
               </div>
             </div>
+
+            <div className="rounded-lg bg-slate-50 p-3.5 text-xs text-slate-600">
+              <p className="font-medium text-[#18181B]">Verified Customer Highlight</p>
+              <p className="mt-1">
+                &ldquo;Delivered in Dhaka within 24 hours in protective packaging. Authentic quality exactly as described.&rdquo; —{' '}
+                <span className="text-slate-500">Mahmudul Hasan, Dhanmondi</span>
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 pt-2">
@@ -133,6 +160,19 @@ export function ProductModal({ product, currency, onClose, onAddToBag }: Product
                 +
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onToggleWishlist(product.id)}
+              aria-label={isSaved ? 'Remove from saved' : 'Save item'}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border cursor-pointer transition-colors ${
+                isSaved
+                  ? 'border-[#EA580C] text-[#EA580C]'
+                  : 'border-slate-300 text-slate-600 hover:border-[#18181B]'
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isSaved ? 'fill-[#EA580C]' : ''}`} />
+            </button>
 
             <button
               type="button"

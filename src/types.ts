@@ -5,6 +5,9 @@ export interface Product {
   brandOrAuthor: string;
   category: string;
   priceCents: number;
+  compareAtCents?: number;
+  rating: number;
+  reviewCount: number;
   stock: number;
   imageUrl: string;
   shortSpec: string;
@@ -42,6 +45,8 @@ export interface Order {
   shippingAddress: string;
   postalCode: string;
   paymentMethod: PaymentMethod;
+  promoCode?: string;
+  discountCents?: number;
   status: OrderStatus;
   subtotalCents: number;
   shippingCents: number;
