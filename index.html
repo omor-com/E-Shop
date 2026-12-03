@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#0b1220">
+<title>Data Burner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="top">
+  <strong data-i18n="appName">Data Burner</strong>
+  <button id="estop" class="btn danger" hidden data-i18n="estop">Emergency stop</button>
+</header>
+<div id="banner" class="banner" role="status" hidden></div>
+<main id="main" tabindex="-1">
+
+<section data-view="home" hidden>
+  <h1 data-i18n="home_title">Dashboard</h1>
+  <div id="cards" class="cards"></div>
+  <div class="actions">
+    <a class="btn primary" href="#/burner" data-i18n="act_burner">Start Data Burner</a>
+    <a class="btn" href="#/speed" data-i18n="act_speed">Run speed test</a>
+    <a class="btn" href="#/monitor" data-i18n="act_monitor">Open live monitor</a>
+    <a class="btn" href="#/history" data-i18n="act_history">View history</a>
+  </div>
+</section>
+
+<section data-view="burner" hidden>
+  <h1 data-i18n="nav_burner">Burner</h1>
+  <p class="muted" id="unitNote"></p>
+  <div class="field">
+    <label for="preset" data-i18n="target">Target</label>
+    <select id="preset"></select>
+    <input id="custom" type="number" min="1" step="1" inputmode="decimal" hidden aria-label="MB">
+  </div>
+  <p id="netNote" class="warn" hidden></p>
+  <div class="controls">
+    <button id="bStart" class="btn primary" data-i18n="start">Start</button>
+    <button id="bPause" class="btn" hidden data-i18n="pause">Pause</button>
+    <button id="bResume" class="btn" hidden data-i18n="resume">Resume</button>
+    <button id="bStop" class="btn danger" hidden data-i18n="stop">Stop</button>
+  </div>
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bBar"></span></div>
+  <dl id="bStats" class="stats"></dl>
+  <p id="bMsg" class="muted" role="status"></p>
+  <p class="muted" data-i18n="overhead">Counts bytes received by this app.</p>
+</section>
+
+<section data-view="speed" hidden>
+  <h1 data-i18n="nav_speed">Speed Test</h1>
+  <div class="actions">
+    <button class="btn primary" data-test="quick" data-i18n="run_quick">Quick test</button>
+    <button class="btn" data-test="down" data-i18n="run_down">Download only</button>
+    <button class="btn" data-test="up" data-i18n="run_up">Upload only</button>
+    <button class="btn" data-test="lat" data-i18n="run_lat">Latency only</button>
+  </div>
+  <p id="sMsg" class="muted" role="status"></p>
+  <dl id="sResults" class="stats"></dl>
+  <p class="muted" data-i18n="quality_note">Single stream. HTTP latency is not ICMP ping.</p>
+</section>
+
+<section data-view="monitor" hidden>
+  <h1 data-i18n="nav_monitor">Monitor</h1>
+  <p class="muted" data-i18n="mon_note">Shows only transfers started by this app.</p>
+  <p id="mConn" role="status"></p>
+  <div class="actions">
+    <button class="btn" data-range="60" data-i18n="range_1">1 min</button>
+    <button class="btn" data-range="300" data-i18n="range_5">5 min</button>
+    <button class="btn" data-range="900" data-i18n="range_15">15 min</button>
+    <button id="mPause" class="btn" data-i18n="mon_pause">Pause visual updates</button>
+    <button id="mExport" class="btn" data-i18n="export_csv">Export samples</button>
+  </div>
+  <canvas id="chart" class="chart" aria-label="Download speed graph"></canvas>
+</section>
+
+<section data-view="more" hidden>
+  <h1 data-i18n="nav_more">More</h1>
+  <div class="actions column">
+    <a class="btn" href="#/history" data-i18n="history_title">History</a>
+    <a class="btn" href="#/settings" data-i18n="settings_title">Settings</a>
+    <a class="btn" href="#/about" data-i18n="about_title">About</a>
+  </div>
+</section>
+
+<section data-view="history" hidden>
+  <h1 data-i18n="history_title">History</h1>
+  <ul id="hList" class="list"></ul>
+  <div class="actions">
+    <button id="hExport" class="btn" data-i18n="export_csv">Export CSV</button>
+    <button id="hDelete" class="btn danger" data-i18n="delete_all">Delete all local data</button>
+  </div>
+</section>
+
+<section data-view="settings" hidden>
+  <h1 data-i18n="settings_title">Settings</h1>
+  <div class="field"><label for="sLang" data-i18n="set_lang">Language</label>
+    <select id="sLang"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+  <div class="field"><label for="sTheme" data-i18n="set_theme">Theme</label>
+    <select id="sTheme">
+      <option value="dark" data-i18n="theme_dark">Dark</option>
+      <option value="light" data-i18n="theme_light">Light</option>
+      <option value="system" data-i18n="theme_system">System</option></select></div>
+  <div class="field"><label for="sUnit" data-i18n="set_unit">Units</label>
+    <select id="sUnit">
+      <option value="dec" data-i18n="unit_dec">Decimal (MB)</option>
+      <option value="bin" data-i18n="unit_bin">Binary (MiB)</option></select></div>
+  <div class="field"><label for="sRetry" data-i18n="set_retry">Retry count (0–5)</label>
+    <input id="sRetry" type="number" min="0" max="5"></div>
+  <div class="field"><label for="sRetention" data-i18n="set_retention">Keep last sessions (10–500)</label>
+    <input id="sRetention" type="number" min="10" max="500"></div>
+  <p id="sEp" class="muted"></p>
+</section>
+
+<section data-view="about" hidden>
+  <h1 data-i18n="about_title">About</h1>
+  <p data-i18n="about_text">Data Burner 1.0.0. Measures only what it actually transfers.</p>
+  <h2 data-i18n="privacy_title">Privacy</h2>
+  <p data-i18n="privacy_text">No accounts, no trackers. Sessions are stored only on this device. Endpoint operators may see IP address and request time.</p>
+  <h2 data-i18n="install_title">Install</h2>
+  <p data-i18n="install_text">Use your browser menu and choose “Install app” or “Add to Home screen”.</p>
+</section>
+</main>
+
+<nav class="bottom" aria-label="Main">
+  <a href="#/home" data-nav="home"><span data-i18n="nav_home">Home</span></a>
+  <a href="#/burner" data-nav="burner"><span data-i18n="nav_burner">Burner</span></a>
+  <a href="#/speed" data-nav="speed"><span data-i18n="nav_speed">Speed Test</span></a>
+  <a href="#/monitor" data-nav="monitor"><span data-i18n="nav_monitor">Monitor</span></a>
+  <a href="#/more" data-nav="more"><span data-i18n="nav_more">More</span></a>
+</nav>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
